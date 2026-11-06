@@ -893,7 +893,7 @@
             if (next >= order.length) return null;
             return load(order[next++]).then(() => { ctrl.drawn = -1; return worker(); });
           };
-          return Promise.all(Array.from({ length: 6 }, worker));
+          return Promise.all(Array.from({ length: 6 }, worker)).then(() => { ctrl.loaded = true; });
         });
       };
       cv._start = start;
@@ -1224,15 +1224,24 @@
         trigger: section, start: 'top bottom', end: 'bottom top',
         onUpdate: (self) => setField('charts', self.progress),
       });
-      // The clip only covers the first screen, so it plays while that screen passes by
-      ScrollTrigger.create({
-        trigger: section, start: 'top bottom', end: 'top -60%',
-        onUpdate: (self) => scrub.set(self.progress),
-      });
+      // The clip plays by itself while on screen, forwards then backwards: tied to the
+      // scroll it froze whenever the thumb paused. Waits for all frames so it never stutters.
+      let visible = false, p = 0, dir = 1;
+      const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+      io.observe($('.pillars__media'));
+      const play = (time, dt) => {
+        if (!visible || !scrub.loaded) return;
+        p += dir * Math.min(dt, 100) / 5200;
+        if (p >= 1 || p <= 0) { p = Math.max(0, Math.min(1, p)); dir = -dir; }
+        scrub.set(p);
+      };
+      if (reduceMotion) scrub.set(.6);
+      else gsap.ticker.add(play);
       cards.forEach((c) => {
         gsap.from(c, { opacity: 0, y: 60, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 88%' } });
         ScrollTrigger.create({ trigger: c, start: 'top 75%', once: true, onEnter: () => drawIn($('.pillar__icon', c)) });
       });
+      return () => { io.disconnect(); gsap.ticker.remove(play); };
     });
   }
 
