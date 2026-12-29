@@ -48,9 +48,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #sw button{padding:0 6px;font-size:15px;color:var(--dim);box-shadow:inset 0 3px #55565c}
 #sw button[aria-pressed=true]{color:#fff;box-shadow:inset 0 3px var(--key)}
-#tg2{position:fixed;right:14px;top:74px;width:104px;height:12px;z-index:1}
-#tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#tl button{padding:0 4px;font-size:15px}
-#tgb{justify-self:start;align-self:flex-start;min-height:44px;padding:8px 10px;font-size:14px;display:grid;gap:7px;justify-items:center}#tgb[hidden]{display:none}#tg{display:block;position:relative;width:108px;height:12px}#tg,#tg2{border-radius:6px;background:rgba(10,12,18,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#st0{position:fixed;right:14px;top:70px;z-index:1;display:grid;gap:7px;justify-items:center;padding:9px 10px 8px;font-size:14px}#st0[hidden]{display:none}#tg2{display:block;position:relative;width:104px;height:12px}#tg u{position:absolute;left:50%;top:-3px;width:4px;height:18px;margin-left:-2px;background:var(--cy);opacity:0;transition:opacity .25s}
+#tl{display:grid;grid-template-columns:repeat(1,minmax(0,1fr));gap:6px}#tl button{padding:0 4px;font-size:15px}
+#tgb{justify-self:start;pointer-events:none;font-size:14px;display:grid;gap:6px;justify-items:center}#tgb[hidden]{display:none}#tg{display:block;position:relative;width:108px;height:12px}#tg,#tg2{border-radius:6px;background:rgba(10,12,18,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 #tg::before,#tg2::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff}
 #tg i,#tg2 i{position:absolute;left:50%;top:0;width:20px;height:12px;margin-left:-10px;border-radius:6px;background:var(--key)}
 #act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -93,10 +93,10 @@ body.bare #tray,body.bare #cap,body.bare #row,body.bare #pts,body.bare #pop{disp
 <div id="pts" hidden><b id="sc">0</b><span><em id="mu">×1</em><span id="km"></span></span><div id="lv" role="img"></div></div>
 <div id="pop" aria-hidden="true"></div><div id="say" aria-hidden="true"></div>
 <div id="hud" hidden>
-  <div id="nr"><div id="lft"><div id="row"><button id="tgb" hidden><span id="tg" aria-hidden="true"><i></i></span>Set straight</button><div id="run"></div><div><span id="kmh">0</span> km/h</div></div>
+  <div id="nr"><div id="lft"><div id="row"><div id="tgb" hidden aria-hidden="true"><span id="tg"><u></u><i></i></span><span id="deg">Lean 0°</span></div><div id="run"></div><div><span id="kmh">0</span> km/h</div></div>
   <div id="padl"><button id="nos" aria-label="Hold for nitrous boost">NOS</button></div></div>
   <div id="pads"><button id="brk">Brake</button><button id="gas">Gas</button></div></div>
-  <div id="tray" hidden><div id="sw" role="group" aria-label="Graphics layers"></div><div id="tl"><button id="sens">Tilt: medium</button><button id="ctr">Set straight</button></div><button id="tour">Replay the build-up</button></div>
+  <div id="tray" hidden><div id="sw" role="group" aria-label="Graphics layers"></div><div id="tl"><button id="sens">Tilt: medium</button></div><button id="tour">Replay the build-up</button></div>
   <div id="act"><button id="bg">Garage</button><button id="bl" aria-expanded="false" aria-controls="tray">Layers</button><button id="snd">Sound on</button><button id="hide" aria-pressed="false">Hide</button></div>
 </div>
 <style>
@@ -119,7 +119,7 @@ body.bare #tray,body.bare #cap,body.bare #row,body.bare #pts,body.bare #pop{disp
 @media(min-width:900px){#gar{margin:0;left:24px;right:auto;bottom:24px;width:400px;padding:0}}
 @media(max-height:700px){#feel{font-size:14px;gap:1px}#stats{gap:4px 12px;font-size:13px}#stats i{height:6px}#pickr h2{font-size:25px}#tabs button,#paint button{min-height:38px}}@media(max-height:480px){#stats,#feel{display:none}#gar{max-width:380px;margin:0 0 0 0}}
 </style>
-<button id="snd2" hidden>Sound on</button><div id="tg2" hidden aria-hidden="true"><i></i></div>
+<button id="snd2" hidden>Sound on</button><button id="st0" hidden><span id="tg2" aria-hidden="true"><i></i></span>Set straight</button>
 <div id="gar" hidden><div id="card">
   <div id="pickr"><button id="pv" aria-label="Previous">‹</button><div aria-live="polite"><h2 id="vn"></h2><p id="vd"></p></div><button id="nx" aria-label="Next">›</button></div>
   <div id="feel"></div>
@@ -228,11 +228,13 @@ function makeArt(){
 
 /* ---------- 2. Shaders. One lighting model shared by the city, the road and the cars ---------- */
 const U={uT:{value:0},uS:{value:0},uG:{value:1},uX:{value:1},uR:{value:1},uN:{value:1},uV:{value:1},uF:{value:1},
-  uCar:{value:new T.Vector3()},uVel:{value:40},uBrake:{value:0},uTex:{value:null},uArt:{value:null},uSign:{value:null},uGar:{value:0},uRain:{value:.6},uFl:{value:0},uNos:{value:0},uPaint:{value:new T.Vector3(.8,.5,.02)},uSz:{value:new T.Vector2(1.05,2.35)},uGl:{value:new T.Vector4(.12,.7,1,0)},uRef:{value:null},uRM:{value:new T.Matrix4()},
+  uCar:{value:new T.Vector3()},uVel:{value:40},uBrake:{value:0},uTex:{value:null},uArt:{value:null},uSign:{value:null},uGar:{value:0},uRain:{value:.6},uFl:{value:0},uNos:{value:0},uPaint:{value:new T.Vector3(.8,.5,.02)},uSz:{value:new T.Vector2(1.05,2.35)},uGl:{value:new T.Vector4(.12,.7,1,0)},uBd:{value:[0,1,2].map(()=>new T.Vector3(1e5,100,0))},uB0:{value:new T.Vector2},uRef:{value:null},uRM:{value:new T.Matrix4()},
   uTr:{value:Array.from({length:9},()=>new T.Vector4(0,99,1,2))},uPx:{value:1}};
 const LIB=`
 precision highp float;precision highp sampler2DArray;
-uniform float uGar,uRain,uFl,uNos;uniform vec3 uPaint;uniform vec2 uSz;uniform vec4 uGl;uniform float uT,uS,uG,uX,uR,uN,uV,uF,uVel,uBrake;uniform vec3 uCar;uniform sampler2DArray uTex;uniform sampler2D uArt;
+uniform float uGar,uRain,uFl,uNos;uniform vec3 uPaint;uniform vec2 uSz;uniform vec4 uGl;uniform float uT,uS,uG,uX,uR,uN,uV,uF,uVel,uBrake;uniform vec3 uCar;uniform vec3 uBd[3];uniform vec2 uB0;
+float bend(float d){float x=-uB0.x-uB0.y*d;for(int i=0;i<3;i++){float s=d-uBd[i].x,t=clamp(s/uBd[i].y,0.,1.);x+=uBd[i].z*(uBd[i].y*t*t*t*(1.-.5*t)+max(s-uBd[i].y,0.));}return x;}
+uniform sampler2DArray uTex;uniform sampler2D uArt;
 float p5(float x){x=clamp(x,0.,1.);return x*x*x*x*x;}
 vec3 nz(vec3 n){float l=dot(n,n);return l>1e-4?n/sqrt(l):vec3(0.,1.,0.);}
 float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -266,7 +268,9 @@ vec3 fogC(vec3 p,vec3 cam){float up=max(p.y,0.);vec3 day=mix(vec3(.30,.36,.43),v
   vec3 n=mix(vec3(.030,.027,.032),vec3(.010,.014,.024),clamp(up/90.,0.,1.));vec3 hz=mix(neon(-uS-90.,-1.),neon(-uS-90.,1.),smoothstep(-26.,26.,p.x-cam.x));n+=uFl*vec3(.13,.17,.27);n+=uV*mix(vec3(.085,.055,.07)+hz*.085,vec3(.012,.034,.044),clamp(up/60.,0.,1.))*exp(-up*.022);return mix(day,n,uN);}
 vec3 fog(vec3 c,vec3 p,vec3 cam){float d=length(p-cam);if(uG<.5)return mix(c,vec3(.06,.16,.24),1.-exp(-d*d*.0000045));float k=mix(.0042,mix(.0030,.0062,uV),uN)*(1.+uF*.72*uRain*uRain)*mix(1.,.62,clamp(p.y/90.,0.,1.));return mix(fogC(p,cam),c,exp(-max(d-6.,0.)*k));}
 `;
-const VS=`varying vec3 vP,vN,vO,vT,vE;varying vec4 vC,vM;varying vec2 vU,vS;uniform float uT;attribute vec4 aC,aM;attribute vec2 aU;
+const VS=`uniform vec3 uBd[3];uniform vec2 uB0;
+float bend(float d){float x=-uB0.x-uB0.y*d;for(int i=0;i<3;i++){float s=d-uBd[i].x,t=clamp(s/uBd[i].y,0.,1.);x+=uBd[i].z*(uBd[i].y*t*t*t*(1.-.5*t)+max(s-uBd[i].y,0.));}return x;}
+varying vec3 vP,vN,vO,vT,vE;varying vec4 vC,vM;varying vec2 vU,vS;uniform float uT;attribute vec4 aC,aM;attribute vec2 aU;
 #ifdef USE_INSTANCING
 attribute vec3 aT,aE;attribute vec2 aS;
 #endif
@@ -277,7 +281,7 @@ m=m*instanceMatrix;vT=aT;vE=aE;vS=aS;
 #ifdef WALK
 if(aS.y>2.5){if(aU.x>2.5){float a=-2.55+.35*sin(uT*17.+aS.x+aU.x),c=cos(a),s=sin(a);q.y-=aU.y;q.yz=mat2(c,s,-s,c)*q.yz;q.y+=aU.y;}}else if(aU.x>.5){float a=sin(aS.x+uT*6.6)*aS.y*(aU.x<2.5?.52:.40)*((aU.x<1.5||aU.x>3.5)?1.:-1.),c=cos(a),s=sin(a);q.y-=aU.y;q.yz=mat2(c,s,-s,c)*q.yz;q.y+=aU.y;nn.yz=mat2(c,s,-s,c)*nn.yz;}else q.y+=abs(cos(aS.x+uT*6.6))*.035*aS.y;
 #endif
-vO=position;vN=mat3(m)*nn;vC=aC;vM=aM;vU=aU;vec4 w=m*vec4(q,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+vO=position;vN=mat3(m)*nn;vC=aC;vM=aM;vU=aU;vec4 w=m*vec4(q,1.);vP=w.xyz;w.x+=bend(-w.z);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const HEAD=LIB+`varying vec3 vP,vN,vO,vT,vE;varying vec4 vC,vM;varying vec2 vU,vS;`;
 
 /* Walls: windows are cut and furnished in the shader, so every room has depth */
@@ -442,7 +446,7 @@ vec2 rip(vec2 p){vec2 o=vec2(0.);for(int i=0;i<2;i++){vec2 q=p*(i==0?1.7:2.6)+fl
 void main(){vec3 p=vP,V=normalize(cameraPosition-p);float c=p.z-uS,di=length(p-cameraPosition);vec2 q=vec2(p.x,c);bool wk=p.y>.05;vec2 fw=fwidth(q)+.003;vec3 N=nz(vN);
   float dash=ln(fract(c/10.)*10.-5.,1.6,fw.y),mk=0.,a=fw.x;mk=max(ln(p.x-7.05,.07,a),max(ln(p.x+3.5,.07,a),max(ln(p.x,.07,a),ln(p.x-3.5,.07,a)))*dash);float yl=max(ln(p.x+7.05,.06,a),ln(p.x+7.32,.06,a));
   vec3 al=wk?vec3(.30,.32,.36):vec3(.085,.10,.135);
-  if(uX<.5){al=mix(al,vec3(.86),wk?0.:mk);al=mix(al,vec3(.86,.55,.1),wk?0.:yl);vec3 f=shade(p,N,V,al,.8,0.,1.);if(uR>.5&&!wk){vec4 s=uRM*vec4(p,1.);f=mix(f,texture2D(uRef,s.xy/s.w).rgb,.35);}
+  if(uX<.5){al=mix(al,vec3(.86),wk?0.:mk);al=mix(al,vec3(.86,.55,.1),wk?0.:yl);vec3 f=shade(p,N,V,al,.8,0.,1.);if(uR>.5&&!wk){vec4 s=uRM*vec4(p+vec3(bend(-p.z),0.,0.),1.);f=mix(f,texture2D(uRef,s.xy/s.w).rgb,.35);}
     vec2 k=abs((p.xz-uCar.xz)/(uSz*1.12));f*=1.-.45*smoothstep(1.1,.8,max(k.x,k.y));gl_FragColor=vec4(fog(f,p,cameraPosition),di);return;}
   vec4 t=wk?tx(q*.25,1.):tx(q*.25,2.),g=tx(q/30.,4.),g2=tx(q/7.5+.3,4.);
   float pat=step(.80,h1(vec2(floor(p.x/3.5),mod(floor(c/12.),40.))));
@@ -457,7 +461,7 @@ void main(){vec3 p=vP,V=normalize(cameraPosition-p);float c=p.z-uS,di=length(p-c
   N=normalize(N+vec3(n2.x,0.,n2.y)*.55);
   vec2 k=(p.xz-uCar.xz)/uSz;float sh=1.-.78*smoothstep(1.35,.45,length(pow(abs(k),vec2(2.6))));for(int i=0;i<9;i++){vec2 e=(p.xz-uTr[i].xy)/uTr[i].zw;sh*=1.-.8*smoothstep(1.4,.5,length(e*e));}
   vec3 col=shade(p,N,V,al,r,0.,ao)*mix(1.,sh,.92);
-  if(uR>.5){vec4 s=uRM*vec4(p+vec3(n2.x,0.,n2.y)*vec3(.3,0.,.55)*(1.-pd*.5),1.);vec2 u=s.xy/s.w;float lod=mix(3.3,.2,pd),st=mix(.045,.0015,pd);vec3 m=vec3(0.);float w=0.;
+  if(uR>.5){vec4 s=uRM*vec4(p+vec3(bend(-p.z),0.,0.)+vec3(n2.x,0.,n2.y)*vec3(.3,0.,.55)*(1.-pd*.5),1.);vec2 u=s.xy/s.w;float lod=mix(3.3,.2,pd),st=mix(.045,.0015,pd);vec3 m=vec3(0.);float w=0.;
     float jt=h1(gl_FragCoord.xy)-.5;for(int i=-3;i<=3;i++){float x=(float(i)+jt)/3.,e=exp(-x*x*1.6);vec3 rc=textureLod(uRef,u+vec2(n2.x*.012,x*st),lod).rgb;m+=rc/(1.+.55*max(0.,max(rc.r,max(rc.g,rc.b))-1.1))*e;w+=e;}
     float F=mix(.05,1.,pow(clamp(1.-max(dot(normalize(vN+vec3(n2.x,0.,n2.y)*.12),V),0.),0.,1.),3.4));col=mix(col,m/w,clamp(F*mix(.62,.96,pd)*(wk?.55:1.),0.,1.));}
   if(uN>.5){vec2 l=p.xz-uCar.xz;vec3 gw=vec3(0.);if(uGl.w<.5){for(int i=0;i<4;i++){vec2 o=l-vec2(i<2?-.92:.92,(i&1)==0?-1.45:1.5);gw+=uGl.rgb*.10/(.07+dot(o,o));}}else{vec2 o=l/(uSz*vec2(1.05,.92));float e=dot(o,o);gw+=uGl.rgb*.95/(.45+e*e*e);}
@@ -484,7 +488,7 @@ const VQ=`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`
 // light beams: walk along each view ray and collect lamp light hanging in the haze
 const VE=`varying vec2 v0;void main(){v0=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const F_VOL=LIB+`varying vec2 v;uniform sampler2D tA;uniform mat4 uIV;uniform vec3 uCam;void main(){float dp=abs(texture2D(tA,v).a);vec4 q=uIV*vec4(v*2.-1.,1.,1.);vec3 rd=normalize(q.xyz/q.w-uCam);float mx=min(dp,150.);
-  float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))));vec3 o=vec3(0.);float pt=0.;const float n=22.;for(float i=0.;i<n;i++){float t=(i+j)/n;t=t*t*mx;float dt=max(t-pt,.02);pt=t;vec3 p=uCam+rd*t;if(p.y>16.)continue;
+  float j=fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))));vec3 o=vec3(0.);float pt=0.;const float n=22.;for(float i=0.;i<n;i++){float t=(i+j)/n;t=t*t*mx;float dt=max(t-pt,.02);pt=t;vec3 p=uCam+rd*t;if(p.y>16.)continue;p.x-=bend(-p.z);
     float hz=(1.+uF*2.4*uRain*uRain*exp(-p.y*1.1))*.55+.9*tx(vec2(p.x*.02+uT*.004,(p.z-uS)/60.+p.y*.02),4.).r;vec3 s=vec3(0.);
     for(int e=0;e<2;e++){float sd=e==0?-1.:1.,k=floor((p.z-uS-(sd<0.?0.:20.))/40.+.5);vec3 L=lampP(sd,k)-p;float d=length(L);s+=lampC(sd,k)*(.10*step(0.,L.y+.6)/(d*d*.55+.35)+smoothstep(.52,.97,L.y/d)*2.1/(d*d*.32+3.));}
     float sx=p.x<0.?-1.:1.;s+=neon(p.z-uS,sx)*smoothstep(4.,13.,abs(p.x))*exp(-p.y*.16)*.045;
@@ -1088,8 +1092,8 @@ function init(){
   const mesh=(ge,m)=>{const o=new T.Mesh(ge,m);o.frustumCulled=false;return o};
   g.B12.forEach((b,i)=>{const o=new T.Group,add2=(q,m)=>{const e=mesh(q.geo(),m);o.add(e);return e};add2(b.w,mw);const p=[add2(b.k,mk),add2(b.s,ms),add2(b.scr,ma),add2(b.holo,mh)];p[3].renderOrder=2;props.push(...p);o.c=i*CH;scene.add(o);city.push(o)});
   const fm=mesh(g.far.geo(),mw);scene.add(fm);props.push(fm);
-  const r=new Kit,flat=(x0,x1,y,n)=>{const q=(x,z)=>r.v([x,y,z],n,[1,1,1,1],[0,0,0,0]);r.quad(q(x0,-700),q(x1,-700),q(x1,440),q(x0,440))};flat(-8,8,0,[0,1,0]);flat(-34,-8,.16,[0,1,0]);flat(8,34,.16,[0,1,0]);
-  for(const s of[-1,1]){const n=[-s,0,0],q=(y,z)=>r.v([s*8,y,z],n,[1,1,1,1],[0,0,0,0]);r.quad(q(0,-700),q(.16,-700),q(.16,440),q(0,440))}
+  const r=new Kit,ZS=Array.from({length:115},(_,i)=>-700+i*10),flat=(x0,x1,y,n)=>{let a=null;for(const z of ZS){const b=[x0,x1].map(x=>r.v([x,y,z],n,[1,1,1,1],[0,0,0,0]));if(a)r.quad(a[0],a[1],b[1],b[0]);a=b}};flat(-8,8,0,[0,1,0]);flat(-34,-8,.16,[0,1,0]);flat(8,34,.16,[0,1,0]);
+  for(const s of[-1,1]){const n=[-s,0,0],q=(y,z)=>r.v([s*8,y,z],n,[1,1,1,1],[0,0,0,0]);let a=null;for(const z of ZS){const b=[q(0,z),q(.16,z)];if(a)r.quad(a[0],a[1],b[1],b[0]);a=b}}
   roadM=mesh(r.geo(),mr);scene.add(roadM);
   CAP[1][1]='Ledges, pipes, cables, skybridges, and a vehicle built part by part.';
   car=new T.Group;scene.add(car);rags=new T.Group;scene.add(rags);carMat=mc;flameMat=mat(F_FLAME,{transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});
@@ -1144,7 +1148,7 @@ function render(){
 }
 
 /* ---------- 5. Driving ---------- */
-const S={s:0,x:1.75,vx:0,v:0,t:0,run:0,best:0,shake:0,hit:0,idle:9,drag:null,key:0,brake:0,ab:0,tx:1.75,heat:0,ovt:9,score:0,top:0,lives:3,safe:0,over:false,ot:0,dist:0,passes:0,mx:1,prev:0,nos:0,nosOn:false,camp:0,cx:1.75,blk:0,ph:.45,gas:0,th:0,bk:0,bh:0,cut:0,gear:0,ac:0,pit:0,yaw:0,draft:0,dt2:0,honk:0,boost:0,rain:.6,rl:2,rt:0,fl:0,flt:9,pause:false,fall:null,id:3,pt:0,gar:false,g:0,ga:.7,glt:0,spin:0};
+const S={s:0,x:1.75,vx:0,v:0,t:0,run:0,best:0,shake:0,hit:0,idle:9,drag:null,key:0,brake:0,ab:0,tx:1.75,heat:0,ovt:9,score:0,top:0,lives:3,safe:0,over:false,ot:0,dist:0,passes:0,mx:1,prev:0,nos:0,nosOn:false,camp:0,cx:1.75,blk:0,ph:.45,gas:0,th:0,bk:0,bh:0,cut:0,gear:0,ac:0,pit:0,yaw:0,draft:0,dt2:0,honk:0,boost:0,rain:.6,rl:2,rt:0,fl:0,flt:9,pause:false,od:0,fall:null,id:3,pt:0,gar:false,g:0,ga:.7,glt:0,spin:0};
 // what the garage offers: cars are parked until they get their own rebuild
 const RIDES=VEH.map((v,i)=>v.b?i:-1).filter(i=>i>=0);
 try{S.top=+localStorage.getItem('nrd-score-3')||0;const q=JSON.parse(localStorage.getItem('nrd-ride')||'[0,0]');if(PAINT[q[1]]){S.pt=q[1];if(RIDES.includes(q[0]))S.id=q[0]}}catch{}
@@ -1158,6 +1162,21 @@ function setVeh(i){                      // build a vehicle the first time it is
   U.uSz.value.set(V.w,V.l);U.uGl.value.set(...V.gl);U.uPaint.value.set(...PAINT[S.pt][1]);S.glt=1;try{localStorage.setItem('nrd-ride',JSON.stringify([S.id,S.pt]))}catch{}
 }
 const M4=new T.Matrix4,LANES=[-5.25,-1.75,1.75,5.25];
+/* ---------- Bends. The game thinks in a straight road; the picture (and the physics) bend it.
+   A bend is {at: metres from the start, L: length, th: how far the road turns, in radians}. Curvature rises and falls smoothly along it. ---------- */
+const BND={list:[],push:0,said:0,at:0};
+const bx3=(s,b)=>{const t=clamp(s/b.L,0,1);return b.th*(b.L*t*t*t*(1-.5*t)+Math.max(s-b.L,0))},hd3=(s,b)=>{const t=clamp(s/b.L,0,1);return b.th*t*t*(3-2*t)};
+const bendAt=d=>BND.list.reduce((x,b)=>{const u=b.at-S.od,k=b.k??1;return x+k*(bx3(d-u,b)-bx3(-u,b)-hd3(-u,b)*d)},0);
+const level=()=>1+Math.min(19,Math.floor(S.dist/800)),hard=()=>Math.min(1,(level()-1+(S.dist/800)%1*.999)/9);
+function bends(dt){
+  const L=BND.list;while(L.length&&L[0].at+L[0].L<S.od-70)L.shift();
+  if(!S.gar)while(L.length<3){const e=hard(),q=L[L.length-1],from=q?q.at+q.L:S.od;if(from>S.od+900)break;
+    const dir=q&&R()<.6?-Math.sign(q.th):R()<.5?1:-1;L.push({L:rr(92,112)-18*e,th:dir*(10+5*Math.max(e,R()*.5))*Math.PI/180,at:q?from+rr(230,470)-150*e:S.od+330})}
+  let push=0;L.forEach(b=>{b.k=b.at-S.od<0?1:Math.max(b.k||0,clamp((960-(b.at-S.od))/260,0,1));const t=(S.od-b.at)/b.L;if(t>0&&t<1)push+=6*t*(1-t)*b.th/b.L*S.v*(8.5+9*hard())});
+  const V=VEH[S.id],m=(.26+.18*hard())*(3.6+1.45*V.grip)*clamp(S.v/14,.15,1);BND.push=clamp(push,-m,m);
+  const n=L.find(b=>b.at>S.od&&b.at-S.od<S.v*1.3+12&&!b.told);if(n&&!S.gar&&!S.over&&!S.fall){n.told=1;if(BND.said++<6)pop(n.th>0?'Bend right: lean in ▸':'◂ Bend left: lean in','cy')}
+}
+function bendU(){for(let i=0;i<3;i++){const b=BND.list[i],v=U.uBd.value[i];b?v.set(b.at-S.od,b.L,b.th*(b.k??1)):v.set(1e5,100,0)}let x=0,h=0;for(const v of U.uBd.value){const b={L:v.y,th:v.z};x+=bx3(-v.x,b);h+=hd3(-v.x,b)}U.uB0.value.set(x,h)}
 /* ---------- Falling off. The rider's mesh is cut at the joints when a bike is built; in a crash the bike
    topples and slides while the rider tumbles free. Everything is measured from the bike, so it works for you and for traffic. ---------- */
 const AX=new T.Vector3(1,0,0),AY=new T.Vector3(0,1,0),V3=a=>new T.Vector3(...a),quat=(a,b)=>new T.Quaternion().setFromUnitVectors(a.clone().normalize(),b.clone().normalize()),slope=(x,a,b)=>clamp((x-a)/(b-a),0,1);
@@ -1252,7 +1271,7 @@ function weave(c,dt){
   const nx=me.t.w+c.t.w+.08,nz=me.t.l+c.t.l+.1,dx=c.x-S.x;if(Math.abs(dx)<nx&&Math.abs(c.z)<nz){const side=nx-Math.abs(dx);if(side<nz-Math.abs(c.z)&&side<.8){c.x=S.x+(Math.sign(dx)||1)*nx;c.vx=0}else if(c.z>0){c.z=nz;c.v=Math.min(c.v,S.v)}}
 }
 function traffic(dt){
-  const h=S.heat,V=VEH[S.id],want=Math.round(7+30*h);
+  const h=S.heat,V=VEH[S.id],want=Math.round(6+34*h);
   if(tr.length<want&&S.v>15&&R()<dt*(5+10*h))spawn(-rr(280-70*h,390-50*h));
   if(S.v<24&&tr.length<want+6&&R()<dt*(1.1+h))spawn(28.5);S.honk-=dt;
   if(h>.35&&(S.ovt-=dt)<0){S.ovt=rr(7,16)-7*h;spawn(26,true)}               // riders who come past from behind
@@ -1276,7 +1295,7 @@ function traffic(dt){
     const lat=(1.9+1.9*h)*(c.t.w<.5?1.5:c.t.l>3?.7:1),want2=clamp((c.tx-c.x)*2.6,-lat,lat);c.vx+=(want2-c.vx)*Math.min(1,dt*5);c.x+=c.vx*dt;if(c.go&&Math.abs(c.tx-c.x)<.07){c.sig=c.go=0;c.cool=rr(1.4,4.5)}
     const near=c.z>-14&&c.z<12,close=S.v-c.v,eta=close>1?(-c.z-V.l-c.t.l)/close:99;
     if((c.cool-=dt)<0&&!c.sig){c.cool=rr(1.2,3.6)/(.55+h);const stuck=gap<15&&lead&&c.v0>lead.v0+1;
-      if(R()<(stuck?.65:(.05+.42*h)*c.t.wild)){const j=LANES.reduce((a,L,i)=>Math.abs(L-c.x)<Math.abs(LANES[a]-c.x)?i:a,0),o=[j-1,j+1].filter(q=>LANES[q]!=null),nx=clamp(LANES[pick(o)]+offs(c.t),-6,6),cuts=Math.abs(nx-S.x)<V.w+c.t.w+.7;
+      if(R()<(stuck?.65:(.03+.62*h+.02*Math.max(0,level()-10))*c.t.wild)){const j=LANES.reduce((a,L,i)=>Math.abs(L-c.x)<Math.abs(LANES[a]-c.x)?i:a,0),o=[j-1,j+1].filter(q=>LANES[q]!=null),nx=clamp(LANES[pick(o)]+offs(c.t),-6,6),cuts=Math.abs(nx-S.x)<V.w+c.t.w+.7;
         // it may cut in front of you, but never closer than you can react to
         if(clearAt(nx,c.z,c.t,c,5)&&open(nx,c.z,c)>=1&&!(cuts&&(near||eta<2.9-1.2*h))){c.sig=nx>c.x?1:-1;c.nx=nx;c.st=1.35-.75*h}}
       else if(h>.3&&!near&&eta>2.4&&R()<.10*h)c.brk=rr(.7,1.3)}
@@ -1304,7 +1323,7 @@ function crash(m){
   S.lives--;S.nos=0;lives();if(S.lives>0){pop(S.lives>1?`${S.lives} lives left`:'Last life!','bad');if(m>1)pop(`×${m} lost`)}else{S.over=true;S.ot=0;allOff();S.shake=calm?0:1.6;tour=-1;pop('Wrecked!','bad');SND.over()}saveTop()}
 function endCard(){
   const nb=S.score>S.prev&&S.score>=1;$('fs').textContent=num(S.score);$('fb').textContent=nb?(S.prev?`New best! It was ${num(S.prev)}`:'Your first best score'):`Best ${num(S.top)}`;
-  $('fd').innerHTML=[[(S.dist/1000).toFixed(1)+' km','driven'],['×'+S.mx,'top multiplier'],[S.passes,'close passes']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+  $('fd').innerHTML=[[(S.dist/1000).toFixed(1)+' km','driven'],['×'+S.mx,'top multiplier'],[level(),'level reached']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
   $('hud').hidden=$('pts').hidden=true;$('snd2').hidden=$('end').hidden=false;TILT.label();fit();document.body.classList.remove('bare');show('','','');S.ga=.5;if(nb)SND.up(6)}
 /* NOS is only ever earned: a close pass, 400 m without a crash, or sitting in someone's slipstream. */
 function earn(q){const b=S.nos;S.nos=Math.min(1,S.nos+q);if(b<1){pop(`+${Math.round((S.nos-b)*100)}% NOS`,'cy');const e=$('nos');e.classList.remove('got');e.offsetWidth;e.classList.add('got')}}
@@ -1334,7 +1353,7 @@ function people(dt){
   if(!S.gar&&!S.over&&S.v>19&&(talkT-=dt)<0)talkT=say()?rr(2.2,5.2)-S.boost*.8:.35;
   talk=talk.filter(k=>{k.t+=dt;if(k.t<k.L&&!S.gar)return true;k.e.remove();k.w.say=0;return false})
 }
-function bubbles(){for(const k of talk){const w=k.w,p=VS3.set(w.x,2.35,Math.min(w.z,-3.5)).project(cam),b=k.e.offsetWidth/2+8,x=clamp((p.x*.5+.5)*innerWidth,b,innerWidth-b),y=clamp((.5-p.y*.5)*innerHeight-44,96,innerHeight*.56),q=Math.min(1,k.t*9,(k.L-k.t)*5);k.e.style.cssText=`transform:translate(${x}px,${y}px) translate(-50%,-50%) scale(${clamp(.72+(w.z+60)*.007,.74,1.08)*(.7+.3*q)});opacity:${q}`}}
+function bubbles(){for(const k of talk){const w=k.w,p=VS3.set(w.x+bendAt(-Math.min(w.z,-3.5)),2.35,Math.min(w.z,-3.5)).project(cam),b=k.e.offsetWidth/2+8,x=clamp((p.x*.5+.5)*innerWidth,b,innerWidth-b),y=clamp((.5-p.y*.5)*innerHeight-44,96,innerHeight*.56),q=Math.min(1,k.t*9,(k.L-k.t)*5);k.e.style.cssText=`transform:translate(${x}px,${y}px) translate(-50%,-50%) scale(${clamp(.72+(w.z+60)*.007,.74,1.08)*(.7+.3*q)});opacity:${q}`}}
 
 function step(dt){
   if(S.fall&&!S.over&&!calm&&S.fall.t<.32)dt*=.45;
@@ -1344,35 +1363,37 @@ function step(dt){
   const show2=S.gar||S.over&&S.ot>1.5;S.g=calm?+show2:clamp(S.g+(show2?dt:-dt)*1.25,0,1);
   for(const c of sky.a){c.z+=(S.v+c.v)*dt;if(c.z>40)c.z-=500;if(c.z<-470)c.z+=500}
   for(const w of walk)w.c+=w.v*dt;
-  if(S.gar){S.v*=Math.exp(-dt*3);S.x+=(1.75-S.x)*Math.min(1,dt*3);S.vx*=Math.exp(-dt*6);S.s=(S.s+S.v*dt)%P;S.spin+=S.v*dt;S.ab=0;U.uBrake.value*=Math.exp(-dt*4);if(!S.drag&&!calm)S.ga+=dt*.32;return}
+  if(S.gar){S.v*=Math.exp(-dt*3);S.x+=(1.75-S.x)*Math.min(1,dt*3);S.vx*=Math.exp(-dt*6);S.s=(S.s+S.v*dt)%P;S.od+=S.v*dt;S.spin+=S.v*dt;S.ab=0;U.uBrake.value*=Math.exp(-dt*4);if(!S.drag&&!calm)S.ga+=dt*.32;return}
   sparkStep(dt);if(S.fall){tumble(S.fall,dt,n=>sparks(n,S.x,.05,0,S.v,.6));S.v=S.fall.v}
-  if(S.over){if(!S.fall)S.v*=Math.exp(-dt*1.5);S.vx*=Math.exp(-dt*4);S.x=clamp(S.x+S.vx*dt,-6.6,6.6);const d=S.v*dt;S.s=(S.s+d)%P;S.spin+=d;S.hit=1;S.ab=0;S.shake*=Math.exp(-dt*4);U.uBrake.value+=(1-U.uBrake.value)*Math.min(1,dt*6);
+  if(S.over){if(!S.fall)S.v*=Math.exp(-dt*1.5);S.vx*=Math.exp(-dt*4);S.x=clamp(S.x+S.vx*dt,-6.6,6.6);const d=S.v*dt;S.s=(S.s+d)%P;S.od+=d;S.spin+=d;S.hit=1;S.ab=0;S.shake*=Math.exp(-dt*4);U.uBrake.value+=(1-U.uBrake.value)*Math.min(1,dt*6);
     for(const c of[...tr]){if(c.trip!=null&&(c.trip-=dt)<0){c.trip=null;knock(c,R()<.5?1:-1,1)}if(c.down){tumble(c.down,dt,n=>sparks(n,c.x,.05,c.z,c.v));c.v=c.down.v}else c.v+=(Math.max(c.v0,S.v+3)-c.v)*dt*2;c.z+=(S.v-c.v)*dt;c.x+=c.vx*dt;c.vx*=Math.exp(-dt*3);if(!c.down&&c.z>2||c.z>12||c.z<-430)drop(c)}if(S.ot>1.7&&!S.drag&&!calm)S.ga+=dt*.32;return}
-  if(S.fall){S.hit=1;S.vx*=Math.exp(-dt*2.6);S.x=clamp(S.x+S.vx*dt,-6.6,6.6);S.tx=S.x;S.pit*=Math.exp(-dt*8);S.th=S.bk=S.ab=S.boost=0;const d=S.v*dt;S.s=(S.s+d)%P;S.spin+=d*.4;S.shake=calm?0:Math.max(S.shake*Math.exp(-dt*4),S.v*.004);U.uBrake.value*=Math.exp(-dt*3);traffic(dt);if(S.fall.t>2.45)remount();return}
-  S.heat=Math.min(1,S.heat+dt/150);
+  if(S.fall){S.hit=1;S.vx*=Math.exp(-dt*2.6);S.x=clamp(S.x+S.vx*dt,-6.6,6.6);S.tx=S.x;S.pit*=Math.exp(-dt*8);S.th=S.bk=S.ab=S.boost=0;const d=S.v*dt;S.s=(S.s+d)%P;S.od+=d;S.spin+=d*.4;S.shake=calm?0:Math.max(S.shake*Math.exp(-dt*4),S.v*.004);U.uBrake.value*=Math.exp(-dt*3);traffic(dt);if(S.fall.t>2.45)remount();return}
+  // Every 800 m is a level. Traffic, lane changing and bends all grow with it; a crash buys a short breather.
+  {const e=hard(),l=level();S.heat+=clamp(Math.min(1,.03+e)-S.heat,-dt*.2,dt/55);if(l!=S.lvl){if(l>S.lvl){pop(`Level ${l}: ${['heavier traffic','more lane changes','sharper bends'][(l-2)%3]}`,'cy');SND.up(Math.min(10,l))}S.lvl=l}}
   const auto=S.idle>6;let cap=V.top;S.auto=auto;const grip=V.grip*(1-.45*clamp(S.pit/.3,0,1)*(V.drv.lift||0)-(V.b?.30:.12)*S.bk);
   if(auto){const look=clamp((S.v-18)*2.1,30,120),room=x=>tr.reduce((m,c)=>over(c,x,V.w+c.t.w+.2)&&c.z<V.l+c.t.l+2&&c.z>-150&&!(c.ov&&c.z>0)?Math.min(m,c.z>-V.l-c.t.l-1.5?0:-c.z-c.t.l):m,150),side=x=>{const n=Math.sign(x-S.x)*3.5;return Math.abs(x-S.x)<4.2?1:room(S.x+n)>12?1:0};
     if(!LANES.some(x=>Math.abs(x-S.tx)<.1))S.tx=LANES.reduce((a,b)=>Math.abs(b-S.x)<Math.abs(a-S.x)?b:a);
     const here=room(S.tx);if(here<look){const o=LANES.filter(x=>Math.abs(x-S.x)<7.6&&room(x)>0&&side(x)).sort((a,b)=>room(b)-Math.abs(b-S.x)*3-room(a)+Math.abs(a-S.x)*3);if(o.length&&room(o[0])>here+10&&Math.abs(S.tx-S.x)<1.2)S.tx=o[0]}
     let f=null;for(const c of tr)if((over(c,S.x,V.w+c.t.w+.2)||over(c,S.tx,V.w+c.t.w+.2))&&c.z<-V.l&&(!f||c.z>f.z))f=c;const d=f?-f.z-V.l-f.t.l:200;cap=Math.min(V.top*.84,f?f.v+Math.max(-4,d-7)*.75:99);S.ab=cap<S.v-3?1:0}
   else S.ab=0;if(!auto&&S.key)S.tx=clamp(S.x+S.key*3.2,-6.6,6.6);
+  bends(dt);if(!auto&&!S.key)S.tx-=BND.push*dt;
   // tilt sets how fast you move sideways; a level phone goes straight
   const tl=TILT.on&&TILT.seen&&!auto&&!S.key;if(tl)S.tx=S.x;
-  const want=tl?Math.sign(TILT.v)*Math.abs(TILT.v)**1.35*(3.6+1.45*grip)*clamp(S.v/14,.15,1):clamp((S.tx-S.x)*grip*clamp(S.v/14,.15,1),-9.5,9.5);S.vx+=(want-S.vx)*Math.min(1,dt*(V.hov||!S.id?4.5:8));S.x=clamp(S.x+S.vx*dt,-6.6,6.6);
+  const want=tl?Math.sign(TILT.v)*Math.abs(TILT.v)**1.35*(3.6+1.45*grip)*clamp(S.v/14,.15,1):clamp((S.tx-S.x)*grip*clamp(S.v/14,.15,1),-9.5,9.5)+(auto?BND.push:0);S.vx+=(want-S.vx)*Math.min(1,dt*(V.hov||!S.id?4.5:8));S.x=clamp(S.x+(S.vx-BND.push)*dt,-6.6,6.6);
   const v0=S.v,D=V.drv;if(auto)drive(S,V,clamp((cap-S.v)*.6,0,1),clamp((S.v-cap)*.30,0,1),dt);else drive(S,V,S.gas||S.nosOn?1:0,S.brake?1:0,dt,S.boost);
   const ac=(S.v-v0)/Math.max(dt,1e-4);S.ac+=(clamp(ac,-34,26)-S.ac)*Math.min(1,dt*7);
   // the body answers: squat, dive, wheelies, stoppies, a hover bike leaning into its thrust
   const pull=S.th*clamp(S.ac/D.a,0,1.2)*(D.lift?clamp(1.35-S.v/40,0,1)+S.boost*.5:1),pt=D.up*pull+D.dn*S.bk*clamp(S.v/12,0,1)*(D.fade?1-.5*S.bh:1);S.pit+=(pt-S.pit)*Math.min(1,dt*(D.lift?5:6));
   S.yaw+=((D.skid&&S.bk>.5&&S.v>8?Math.sin(S.t*5.5)*.16+S.vx*.012:0)-S.yaw)*Math.min(1,dt*6);
   U.uBrake.value+=((S.bk>.08||S.hit>0?1:0)-U.uBrake.value)*Math.min(1,dt*14);slip(dt);
-  const d=S.v*dt;S.s=(S.s+d)%P;S.spin+=d;if(Math.abs(S.x-S.cx)>1.4||S.v<6){S.cx=S.x;if(S.camp>=CAMP&&S.v>=6)pop('Scoring again','cy');S.camp=0}else S.camp+=dt;
+  const d=S.v*dt;S.s=(S.s+d)%P;S.od+=d;S.spin+=d;if(Math.abs(S.x-S.cx)>1.4||S.v<6){S.cx=S.x;if(S.camp>=CAMP&&S.v>=6)pop('Scoring again','cy');S.camp=0}else S.camp+=dt;
   const free=S.camp<CAMP;if(!auto&&!free&&S.camp-dt<CAMP)pop('Same line: move over to score','bad');$('pts').classList.toggle('off',!free&&!auto);
   if(!auto){const m=mult();S.dist+=d;if(free){S.score+=d*m;S.run+=d}S.mx=Math.max(S.mx,mult());if(mult()>m){pop(`×${mult()} points`);earn(.25);SND.up(mult())}}S.hit=Math.max(0,S.hit-dt);S.shake*=Math.exp(-dt*5);traffic(dt);
 }
 const EU=new T.Euler,VS3=new T.Vector3,ease=x=>x*x*(3-2*x),mixv=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 function place(){
   const V=VEH[S.id],off=S.s,g=ease(S.g);U.uT.value=S.t%600;U.uS.value=off;U.uVel.value=S.pause?0:S.v;U.uGar.value=g;
-  const zmax=S.g>0?260:24;for(const o of city){let z=o.c+off;while(z-18>zmax)z-=P;o.position.z=z-o.c;o.z=z;o.visible=z+CH+40>-540&&z-18<=zmax}
+  bendU();const zmax=S.g>0?260:24;for(const o of city){let z=o.c+off;while(z-18>zmax)z-=P;o.position.z=z-o.c;o.z=z;o.visible=z+CH+40>-540&&z-18<=zmax}
   const hov=V.hov||!S.id,bob=hov?Math.sin(S.t*2.3)*.022+.02:0,sh=S.shake+(calm?0:S.boost*.14),rz=V.b?-S.vx*.072:hov?-S.vx*.018:S.vx*.006;
   car.position.set(S.x,bob+Math.abs(Math.sin(S.pit*(1-g)))*(V.b?.80:0),0);car.rotation.set(Math.sin(S.t*1.7)*(hov?.006:.0015)+S.pit*(1-g),-S.vx*(V.b?.030:.018)+S.yaw*(1-g),rz+(V.b&&S.g>.5?0:0));U.uCar.value.set(S.x,0,0);
   if(S.fall){const f=S.fall;car.position.set(S.x,f.y+Math.abs(Math.sin(f.pit))*.75,0);car.rotation.set(f.pit,f.yaw,f.roll);const q=f.P.root;q.parent=rags;q.position.set(S.x+f.p.x,f.p.y,f.p.z);q.visible=!!on[0]}
@@ -1392,8 +1413,9 @@ function place(){
   const asp=cam.aspect,por=asp<1,n=()=>(Math.random()-.5)*sh*.25,[ch,cd,cl]=V.cam,wide=innerWidth>=900||asp>1.5,use=wide?.62:1,hf=Math.tan(fovB*Math.PI/360),rad=Math.max((V.b?V.l*.80+.12:V.l*1.12+.25)/(hf*asp*use),(V.b?1.0:1.35)/hf/Math.max(.34,wide?.62:1-S.ph-.06))+V.w*.6+(V.b?0:.9);
   const A=[S.x*.95+n(),(por?ch:ch-.45)+n()+Math.sin(S.t*11)*.004,(por?cd*(V.b?1.42:1.24):V.b?cd+.7:cd-.7)+(calm?0:clamp(S.ac*.034,-.75,.95))],B=[S.x+Math.sin(S.ga)*rad,.95+rad*.10,Math.cos(S.ga)*rad],a=[S.x*.96,por?cl:cl+.5,-6],b=[S.x,V.b?.78:.66,0];
   if(S.fall&&!S.over){const k=ease(slope(S.fall.t,0,.6))*(1-ease(slope(S.fall.t,2.1,2.45)));A[1]*=1-.10*k;A[2]*=1-.10*k;a[1]=a[1]*(1-k)+.25*k;a[2]=-6+2.6*k}
+  a[0]+=clamp(bendAt(55)*.20,-1.8,1.8);
   cam.position.set(...mixv(A,B,g));cam.fov=fovB+(1-g)*(clamp(S.v-30,0,40)*.16+S.boost*11);U.uRain.value=S.rain;U.uFl.value=S.fl;U.uNos.value=S.boost;rain.geometry.instanceCount=150+9350*Math.min(1,S.rain/1.2)**1.3|0;splash.geometry.instanceCount=120+2180*Math.min(1,S.rain/1.2)|0;const ox=wide?-.17*g:0,oy=wide?0:S.ph*.49*g;ox||oy?cam.setViewOffset(W,H,ox*W,oy*H,W,H):cam.clearViewOffset();cam.updateProjectionMatrix();
-  cam.lookAt(...mixv(a,b,g));cam.rotateZ(-S.vx*(V.b?.014:.006)*(1-g));cam.updateMatrixWorld();skyM.position.copy(cam.position);sparkDraw();
+  cam.lookAt(...mixv(a,b,g));cam.rotateZ(-S.vx*(V.b?.014:.006)*(1-g)-BND.push*.004*(1-g));cam.updateMatrixWorld();skyM.position.copy(cam.position);sparkDraw();
 }
 
 /* ---------- 6. Controls ---------- */
@@ -1415,25 +1437,25 @@ $('paint').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pt=+b.d
 const go=d=>{SND.tick();setVeh(RIDES[(RIDES.indexOf(S.id)+d+RIDES.length)%RIDES.length]);card()};$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);
 
 /* Phones keep old copies of pages. Ask the site which version is newest and move to it, but never during a ride. */
-const BUILD=8;let newest=BUILD;
+const BUILD=9;let newest=BUILD;
 async function fresh(){if(TEST)return;try{const n=+(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text());if(n>0)newest=n}catch{}renew()}
 function renew(){if(newest>BUILD&&S.gar&&+new URLSearchParams(location.search).get('v')!=newest)location.replace(location.pathname+'?v='+newest)}
 addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});setTimeout(fresh,50);
 function garage(o){getUp();for(const c of[...tr])if(c.down)drop(c);SPK.a.length=0;SPK.i=0;S.over=false;S.safe=0;S.hit=0;S.shake=0;$('end').hidden=true;S.gar=o;S.pause=false;S.drag=null;$('gar').hidden=!o;$('hud').hidden=$('pts').hidden=o;$('snd2').hidden=!o;TILT.label();if(!o)TILT.begin();document.body.classList.toggle('ride',!o);allOff();document.body.classList.remove('bare');$('hide').textContent='Hide';$('hide').setAttribute('aria-pressed',false);tour=-1;
   if(o){renew();S.ga=.7;saveTop();S.run=0;setL([1,1,1,1,1,1]);show('Version '+BUILD,'Garage',S.top?`Best score ${num(S.top)}`+(S.score>1?`. Last ride ${num(S.score)}.`:'.'):'Pick a ride. Drag to look around it.');card()}
-  else{[...tr].forEach(drop);S.heat=0;S.score=0;S.lives=3;S.nos=S.th=S.bk=S.bh=S.gas=S.brake=0;S.dist=S.passes=S.run=0;S.mx=1;S.prev=S.top;S.auto=false;lives();talkT=2.5;S.ovt=9;for(let i=0;i<7;i++)spawn(-75-i*42);S.tx=S.x=S.cx=1.75;S.camp=S.blk=0;S.vx=0;S.idle=0;S.v=Math.max(S.v,14);show('',VEH[S.id].n,(PHONE?'Lean to steer':'Arrow keys to steer')+', hold Gas to go. Keep switching lines: staying on one earns nothing.');setTimeout(()=>{if(!S.gar&&tour<0&&$('ct').textContent==VEH[S.id].n)show('','','')},6000)}}
+  else{[...tr].forEach(drop);S.heat=0;S.score=0;S.lives=3;S.nos=S.th=S.bk=S.bh=S.gas=S.brake=0;S.dist=S.passes=S.run=0;S.lvl=1;S.mx=1;S.prev=S.top;S.auto=false;lives();talkT=2.5;S.ovt=9;for(let i=0;i<7;i++)spawn(-75-i*42);BND.list=[];BND.push=0;S.od=0;S.tx=S.x=S.cx=1.75;S.camp=S.blk=0;S.vx=0;S.idle=0;S.v=Math.max(S.v,14);show('',VEH[S.id].n,(PHONE?'Lean to steer':'Arrow keys to steer')+', hold Gas to go. Keep switching lines: staying on one earns nothing.');setTimeout(()=>{if(!S.gar&&tour<0&&$('ct').textContent==VEH[S.id].n)show('','','')},6000)}}
 // a phone steers by tilt and nothing else, so a ride only starts once the sensor is really answering
 async function ride(){if(ride.busy)return;ride.busy=1;SND.up(3);const B=$(S.over?'again':'ride'),was=B.textContent,w=setTimeout(()=>B.textContent='Checking tilt…',350),e=PHONE?await TILT.ready():'';clearTimeout(w);B.textContent=was;ride.busy=0;if(e){if(!S.gar)garage(true);show('','Tilt is needed',e)}else garage(false)}
 $('ride').onclick=ride;$('bg').onclick=$('home').onclick=()=>garage(true);$('again').onclick=ride;
 $('bl').onclick=()=>{const t=$('tray');t.hidden=!t.hidden;$('bl').setAttribute('aria-expanded',!t.hidden)};
 $('hide').onclick=()=>{const b=document.body.classList.toggle('bare');$('hide').textContent=b?'Show':'Hide';$('hide').setAttribute('aria-pressed',b)};
-addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,#ov,#pads,#padl')||S.drag)return;if(S.gar||S.over){S.drag={x:e.clientX,o:S.ga,id:e.pointerId};return}S.pause=false});
+addEventListener('pointerdown',e=>{if(e.target.closest('button,#card,#ov,#pads,#padl')||S.drag)return;if(S.gar||S.over){S.drag={x:e.clientX,o:S.ga,id:e.pointerId};return}S.pause=false;if(S.turned){S.turned=false;show('','','')}});
 addEventListener('pointermove',e=>{if(!S.drag||e.pointerId!=S.drag.id)return;if(S.gar||S.over){S.ga=S.drag.o-(e.clientX-S.drag.x)*.011}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(S.drag&&e.pointerId==S.drag.id)S.drag=null});
 // Pedals. Each finger is tracked, so one thumb can steer while the other slides between Gas, Brake and NOS.
 const nosBtn=$('nos'),PAD=['gas','brk','nos'].map($),fing=new Map,padAt=(x,y)=>{let b=null,m=26;for(const e of PAD){const q=e.getBoundingClientRect(),d=Math.hypot(Math.max(q.left-x,0,x-q.right),Math.max(q.top-y,0,y-q.bottom));if(d<m){m=d;b=e.id}}return b},
  nosSet=o=>{o=!!(o&&S.nos>.04&&!S.gar&&!S.over);if(o==S.nosOn)return;S.nosOn=o;if(o)S.pause=false;SND.nos(o)},kb={gas:0,brk:0,nos:0};
-function pads(){const on2=k=>kb[k]||[...fing.values()].includes(k),n=on2('nos'),b=on2('brk');if(n!=pads.n){nosSet(n);if(n&&S.nos<=.04&&!S.gar&&!S.over)pop('Earn NOS first','cy');pads.n=n}S.gas=on2('gas')||n?1:0;if(b!=!!S.brake)SND.brake(b,S.id,S.v);S.brake=b?1:0;if(S.gas||b)S.pause=false;$('gas').classList.toggle('on',!!S.gas);$('brk').classList.toggle('on',!!b);nosBtn.classList.toggle('on',S.nosOn)}
+function pads(){if(S.turned&&fing.size){S.turned=false;show('','','')}const on2=k=>kb[k]||[...fing.values()].includes(k),n=on2('nos'),b=on2('brk');if(n!=pads.n){nosSet(n);if(n&&S.nos<=.04&&!S.gar&&!S.over)pop('Earn NOS first','cy');pads.n=n}S.gas=on2('gas')||n?1:0;if(b!=!!S.brake)SND.brake(b,S.id,S.v);S.brake=b?1:0;if(S.gas||b)S.pause=false;$('gas').classList.toggle('on',!!S.gas);$('brk').classList.toggle('on',!!b);nosBtn.classList.toggle('on',S.nosOn)}
 for(const P of[$('pads'),$('padl')]){P.addEventListener('pointerdown',e=>{const k=padAt(e.clientX,e.clientY);if(!k)return;e.preventDefault();try{P.setPointerCapture(e.pointerId)}catch{}fing.set(e.pointerId,k);pads()});
 P.addEventListener('pointermove',e=>{if(fing.has(e.pointerId)){const k=padAt(e.clientX,e.clientY);if(k!=fing.get(e.pointerId)){fing.set(e.pointerId,k);pads()}}});
 for(const n of['pointerup','pointercancel','lostpointercapture'])P.addEventListener(n,e=>{if(fing.delete(e.pointerId))pads()});P.addEventListener('contextmenu',e=>e.preventDefault());}
@@ -1448,27 +1470,31 @@ addEventListener('blur',()=>{for(const k in held)delete held[k];S.key=0;S.drag=n
    is held upright like a wheel or flat like a tray, and in portrait or landscape. */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,INAPP=/FBAN|FBAV|Instagram|Messenger|Line\/|WhatsApp|; wv\)/.test(navigator.userAgent);
 /* Straight ahead is simply a level phone, not whatever angle it had when a button was tapped.
-   Only two things move it: "Set straight", or starting a ride lying down (leaning over 25 degrees). */
-const TILT={tO:-9999,on:false,v:0,q:0,p:1,sq:0,sp:1,ref:[0,1,0],own:false,age:9,seen:0,sens:1,ok:null,
+   Only two things move it: "Set straight", or starting a ride lying down (leaning over 42 degrees). */
+const TILT={fix:[0,0],tO:-9999,on:false,v:0,q:0,p:1,sq:0,sp:1,ref:[0,1,0],own:false,age:9,seen:0,sens:1,ok:null,
   deg:[34,24,16],names:['low','medium','high'],
   // Two sensors: orientation is smoother but needs a gyroscope; plain gravity from the accelerometer is on every phone.
   // Both are turned into the same thing, the "up" direction in the phone's own axes.
-  read(e){if(e.beta==null||e.gamma==null)return;const D=Math.PI/180,b=e.beta*D,g=e.gamma*D;TILT.tO=performance.now();TILT.feed(-Math.cos(b)*Math.sin(g),Math.sin(b),.45)},
-  move(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null||performance.now()-TILT.tO<2000)return;const m=Math.hypot(a.x,a.y,a.z);if(m<2)return;const k=IOS?-1/m:1/m;TILT.feed(a.x*k,a.y*k,.16)},
+  read(e){if(e.beta==null||e.gamma==null)return;const D=Math.PI/180,b=e.beta*D,g=e.gamma*D;TILT.tO=performance.now();const o=TILT.o=[-Math.cos(b)*Math.sin(g),Math.sin(b),Math.cos(b)*Math.cos(g)];TILT.feed(o[0]+TILT.fix[0],o[1]+TILT.fix[1],.45)},
+  move(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);if(m<2)return;
+    if(TILT.o&&performance.now()-TILT.tO<2000){if(Math.abs(m-9.81)>1.5)return;const A=[a.x/m,a.y/m,a.z/m],f=TILT.f??={a:A,o:TILT.o.slice(),n:0};for(let i=0;i<3;i++){f.a[i]+=(A[i]-f.a[i])*.02;f.o[i]+=(TILT.o[i]-f.o[i])*.02}
+      if(++f.n>60){const sg=Math.sign(f.a[0]*f.o[0]+f.a[1]*f.o[1]+f.a[2]*f.o[2])||1;for(let i=0;i<2;i++)TILT.fix[i]=clamp(TILT.fix[i]+(f.a[i]*sg-f.o[i]-TILT.fix[i])*.02,-.5,.5)}return}
+    const k=IOS?-1/m:1/m;TILT.feed(a.x*k,a.y*k,.16)},
   feed(ux,uy,k){const a=((screen.orientation?.angle??self.orientation??0)+360)%360,[q,p]=a==90?[uy,ux]:a==270?[-uy,-ux]:a==180?[ux,-uy]:[-ux,uy];
     if(!TILT.seen){TILT.q=TILT.sq=q;TILT.p=TILT.sp=p}TILT.seen=performance.now();const m=k<.3?.35:1;TILT.q+=(q-TILT.q)*m;TILT.p+=(p-TILT.p)*m},
   lean(q=TILT.q,p=TILT.p){const[a,b,o]=TILT.ref;return Math.asin(clamp(q*b-p*a-o,-1,1))*180/Math.PI},
   // every frame, so the steering settles even when a still phone stops sending readings
   tick(dt){if(!TILT.on||!TILT.seen)return;const e=Math.min(1,dt*4),o=TILT.age;TILT.sq+=(TILT.q-TILT.sq)*e;TILT.sp+=(TILT.p-TILT.sp)*e;TILT.age+=dt;
-    if(o<.7&&TILT.age>=.7&&!TILT.own&&!S.gar&&Math.abs(TILT.lean(TILT.sq,TILT.sp))>25){TILT.mark();pop('Straight set to how you hold it','cy')}
+    if(o<.7&&TILT.age>=.7&&!TILT.own&&!S.gar&&Math.abs(TILT.lean(TILT.sq,TILT.sp))>42){TILT.mark();TILT.lying=1;pop('Lying down? Straight moved to match','cy')}
+    if(TILT.lying){TILT.up=Math.abs(TILT.sq)<.17?(TILT.up||0)+dt:0;if(TILT.up>.8){TILT.level();pop('Straight is level again','cy')}}
     let t=TILT.lean();t=Math.sign(t)*Math.max(0,Math.abs(t)-2.5)/TILT.deg[TILT.sens];const go=S.gar?1:clamp((TILT.age-.7)/.5,0,1);TILT.v+=(clamp(t,-1,1)*go-TILT.v)*Math.min(1,dt*22);if(Math.abs(TILT.v)<.004)TILT.v=0},
   // steady average of the last quarter second, so the tap itself does not count
   mark(){const m=Math.hypot(TILT.sq,TILT.sp);TILT.ref=m>.2?[TILT.sq/m,TILT.sp/m,0]:[0,1,TILT.sq]},
-  level(){TILT.ref=[0,1,0];TILT.own=false},
+  level(){TILT.ref=[0,1,0];TILT.own=false;TILT.lying=TILT.up=0},
   hear(o){const f=o?addEventListener:removeEventListener;f('deviceorientation',TILT.read);f('devicemotion',TILT.move)},
   centre(){TILT.mark();TILT.own=Math.abs(Math.asin(clamp(TILT.sq,-1,1)))>.05;if(!TILT.own)TILT.level();TILT.v=0},
   begin(){if(!TILT.own)TILT.level();TILT.age=0;TILT.v=0},
-  label(){$('sens').textContent='Tilt: '+TILT.names[TILT.sens];$('sens').disabled=$('ctr').disabled=!TILT.on;$('sens').style.opacity=$('ctr').style.opacity=TILT.on?1:.45;$('tgb').hidden=!TILT.on;$('tg2').hidden=!TILT.on||$('snd2').hidden},
+  label(){$('sens').textContent='Tilt: '+TILT.names[TILT.sens];$('sens').disabled=!TILT.on;$('sens').style.opacity=TILT.on?1:.45;$('tgb').hidden=!TILT.on;$('st0').hidden=!TILT.on||$('snd2').hidden},
   save(){try{localStorage.setItem('nrd-tilt',JSON.stringify([1,TILT.sens]))}catch{}},
   // Switches the sensor on and waits for a first reading. Gives back '' when tilt works, or what to do about it.
   // Must be called straight from a tap: that is when an iPhone is allowed to ask for permission.
@@ -1486,11 +1512,11 @@ const TILT={tO:-9999,on:false,v:0,q:0,p:1,sq:0,sp:1,ref:[0,1,0],own:false,age:9,
     if(!TILT.seen){TILT.on=false;TILT.v=0;TILT.hear(0);TILT.label();return app}
     TILT.label();return''}};
 TILT.perm=self.claude?.use?Promise.resolve(self.claude.use('permissions')).catch(()=>null):null;TILT.perm?.then(async p=>{try{TILT.ok=await p?.state?.('motion')}catch{}});
-$('ctr').onclick=$('tgb').onclick=()=>{TILT.centre();pop('Straight set','cy')};$('sens').onclick=()=>{TILT.sens=(TILT.sens+1)%3;TILT.label();TILT.save()};
+$('st0').onclick=()=>{TILT.centre();show('','Garage',TILT.own?'Straight is now how you are holding it. To undo, hold the phone level and tap Set straight again.':'Straight is a level phone.')};$('sens').onclick=()=>{TILT.sens=(TILT.sens+1)%3;TILT.label();TILT.save()};
 try{const q=JSON.parse(localStorage.getItem('nrd-tilt')||'[0,1]');TILT.sens=clamp(q[1]|0,0,2);}catch{}
 // the first tap anywhere wakes the sensor, so the lean marker already works in the garage
 if(PHONE&&!TEST)addEventListener('click',()=>TILT.ready(),{once:true,capture:true});
-for(const n of['orientationchange'])addEventListener(n,()=>{TILT.level();TILT.begin()});TILT.label();
+for(const n of['orientationchange'])addEventListener(n,()=>{TILT.level();TILT.begin();if(PHONE&&!S.gar&&!S.over){S.pause=S.turned=true;allOff();show('','Paused','The screen turned. Tap Gas to carry on. Switching off auto-rotate stops this.')}});TILT.label();
 
 /* ---------- Sound. Everything is synthesised live: no recordings. ---------- */
 function makeSound(ac){
@@ -1566,19 +1592,21 @@ function frame(now){
   requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(document.hidden||raw>.5)return;const dt=Math.min(raw,.05);
   TILT.tick(dt);if(!S.pause)step(dt);if(wipe<1)wipe=Math.min(1,wipe+dt/.95);
   if(tour>=0){tt+=dt;if(tt>(tour?3.4:2.4)){if(tour<6)goTour(tour+1);else if(tt>5){tour=-1;show('','Your turn',(PHONE?'Lean to steer.':'Arrow keys to steer.')+' Open Layers to switch any of these off.')}}}
-  if(TILT.on){$('tg').firstChild.style.transform=`translateX(${TILT.v*44}px)`;$('tg2').firstChild.style.transform=`translateX(${TILT.v*42}px)`}
+  if(TILT.on){$('tg').lastChild.style.transform=`translateX(${TILT.v*44}px)`;$('tg2').firstChild.style.transform=`translateX(${TILT.v*42}px)`;
+    // the blue notch: how far to lean to hold your line through a bend
+    const u=$('tg').firstChild,n=BND.push/(3.6+1.45*VEH[S.id].grip)/clamp(S.v/14,.15,1),on2=Math.abs(BND.push)>.25&&!S.gar&&!S.fall;u.style.opacity=on2?1:0;if(on2)u.style.transform=`translateX(${Math.sign(n)*Math.min(1,Math.abs(n))**.74*44}px)`}
   place();bubbles();render();
   if(wipe>=1){acc+=raw;if(++cnt>=45){const a=acc/cnt;if(a>.024&&scale>.5){scale=Math.max(.5,scale*.84);resize();render()}else if(a<.0125&&scale<1){scale=Math.min(1,scale*1.08);resize();render()}acc=cnt=0}}
   if((hudT+=dt)>.12){hudT=0;hud()}
   hear();
 }
-const hud=()=>{$('kmh').textContent=Math.round(S.pause?0:S.v*3.6);$('run').textContent=`${S.auto?'Autopilot: no points':S.camp>=CAMP?'Same line: no points':'Traffic '+['calm','steady','busy','packed'][Math.min(3,S.heat*4|0)]}\n${RAIN[S.rl][0]}${S.draft>.45&&S.nos<1?'\n':''}`;if(S.draft>.45&&S.nos<1&&!S.nosOn){const f=document.createElement('b');f.textContent='Slipstream: filling NOS';f.style.color='var(--cy)';$('run').append(f)}$('sc').textContent=num(S.score);$('mu').textContent='×'+mult();$('km').textContent=(S.run/1000).toFixed(1)+' km';nosBtn.style.setProperty('--n',S.nos*100+'%');nosBtn.classList.toggle('low',S.nos<=.04);nosBtn.classList.toggle('on',S.nosOn)};
+const hud=()=>{if(TILT.on)$('deg').textContent='Lean '+Math.abs(Math.round(TILT.lean()))+'°';$('kmh').textContent=Math.round(S.pause?0:S.v*3.6);$('run').textContent=`${S.auto?'Autopilot: no points':S.camp>=CAMP?'Same line: no points':`Level ${level()}, `+['calm','steady','busy','packed'][Math.min(3,S.heat*4|0)]}\n${RAIN[S.rl][0]}${S.draft>.45&&S.nos<1?'\n':''}`;if(S.draft>.45&&S.nos<1&&!S.nosOn){const f=document.createElement('b');f.textContent='Slipstream: filling NOS';f.style.color='var(--cy)';$('run').append(f)}$('sc').textContent=num(S.score);$('mu').textContent='×'+mult();$('km').textContent=(S.run/1000).toFixed(1)+' km';nosBtn.style.setProperty('--n',S.nos*100+'%');nosBtn.classList.toggle('low',S.nos<=.04);nosBtn.classList.toggle('on',S.nosOn)};
 function start(h){
   try{init()}catch(e){console.error(e);$('lm').textContent='This browser could not start 3D graphics (WebGL 2).';return}
   if(h&&RIDES.includes(h.id)){S.id=h.id;S.pt=h.pt||0}
   setVeh(S.id);garage(true);S.g=1;
   addEventListener('resize',resize);place();
-  if(TEST){self.__g={getUp,wreck,knock,veh,WRK,SPK,rags,TILT,tr,drive,timing,pads,fing,allOff,makeSound,mult,say,people,bubbles,RAIN,nosSet,cam,car,U,spawn,drop,TYPES,walk,idle,open,LANES,S,step,setVeh,garage,card,VEH,sky,place,render,draw,setL,set:a=>{on=a;wipe=1},wipeTo:(a,b,w)=>{from=a;on=b;wipe=w},show,CAP,hud,ren};$('load').remove();document.title='ready';return}
+  if(TEST){self.__g={BND,bendAt,level,hard,getUp,wreck,knock,veh,WRK,SPK,rags,TILT,tr,drive,timing,pads,fing,allOff,makeSound,mult,say,people,bubbles,RAIN,nosSet,cam,car,U,spawn,drop,TYPES,walk,idle,open,LANES,S,step,setVeh,garage,card,VEH,sky,place,render,draw,setL,set:a=>{on=a;wipe=1},wipeTo:(a,b,w)=>{from=a;on=b;wipe=w},show,CAP,hud,ren};$('load').remove();document.title='ready';return}
   render();$('load').style.opacity=0;setTimeout(()=>$('load').remove(),500);last=performance.now();requestAnimationFrame(frame);
 }
 self.claude?.hot?.snapshot?.(()=>({id:S.id,pt:S.pt}));
