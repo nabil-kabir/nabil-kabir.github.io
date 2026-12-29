@@ -1148,7 +1148,7 @@ function render(){
 }
 
 /* ---------- 5. Driving ---------- */
-const S={s:0,x:1.75,vx:0,v:0,t:0,run:0,best:0,shake:0,hit:0,idle:9,drag:null,key:0,brake:0,ab:0,tx:1.75,heat:0,ovt:9,score:0,top:0,lives:3,safe:0,over:false,ot:0,dist:0,passes:0,mx:1,prev:0,nos:0,nosOn:false,camp:0,cx:1.75,blk:0,ph:.45,gas:0,th:0,bk:0,bh:0,cut:0,gear:0,ac:0,pit:0,yaw:0,draft:0,dt2:0,honk:0,boost:0,rain:.6,rl:2,rt:0,fl:0,flt:9,pause:false,od:0,fall:null,id:3,pt:0,gar:false,g:0,ga:.7,glt:0,spin:0};
+const S={s:0,x:1.75,vx:0,v:0,t:0,run:0,best:0,shake:0,hit:0,idle:9,drag:null,key:0,brake:0,ab:0,tx:1.75,heat:0,ovt:9,score:0,top:0,lives:3,safe:0,over:false,ot:0,dist:0,passes:0,mx:1,prev:0,nos:0,nosOn:false,camp:0,cx:1.75,blk:0,ph:.45,gas:0,th:0,bk:0,bh:0,cut:0,gear:0,ac:0,pit:0,yaw:0,draft:0,dt2:0,honk:0,boost:0,rain:.6,rl:2,rt:0,fl:0,flt:9,pause:false,bal:1,grz:-9,od:0,fall:null,id:3,pt:0,gar:false,g:0,ga:.7,glt:0,spin:0};
 // what the garage offers: cars are parked until they get their own rebuild
 const RIDES=VEH.map((v,i)=>v.b?i:-1).filter(i=>i>=0);
 try{S.top=+localStorage.getItem('nrd-score-3')||0;const q=JSON.parse(localStorage.getItem('nrd-ride')||'[0,0]');if(PAINT[q[1]]){S.pt=q[1];if(RIDES.includes(q[0]))S.id=q[0]}}catch{}
@@ -1280,7 +1280,7 @@ function traffic(dt){
     c.pz??=c.z;c.z+=(S.v-c.v)*dt;if(c.z>30||c.z<-430){drop(c);continue}
     if(c.trip!=null&&(c.trip-=dt)<0){c.trip=null;knock(c,R()<.5?1:-1,Math.sign(c.vx)||(R()<.5?1:-1))}
     if(c.down){tumble(c.down,dt,n=>sparks(n,c.x,.05,c.z,c.v));c.v=c.down.v;c.vx*=Math.exp(-dt*2);c.x=clamp(c.x+c.vx*dt,-6.6,6.6);c.tx=c.x;c.pz=c.z;continue}
-    if(c.ov){weave(c,dt);c.pz=c.z;continue}
+    if(c.ov){weave(c,dt);if(c.z<0)contact(c,V.w+c.t.w-.13,V);c.pz=c.z;continue}
     if(S.fall&&c.z<0&&Math.abs(c.x-S.x)<c.t.w+1&&-c.z<c.t.l+VEH[S.id].l+7)c.v=Math.max(c.v,S.v+4);
     // keep a distance to whoever is in front
     let lead=null;for(const o of tr)if(o!=c&&o.z<c.z&&over(o,c.x,o.t.w+c.t.w+.1)&&(!lead||o.z>lead.z))lead=o;
@@ -1300,18 +1300,32 @@ function traffic(dt){
         if(clearAt(nx,c.z,c.t,c,5)&&open(nx,c.z,c)>=1&&!(cuts&&(near||eta<2.9-1.2*h))){c.sig=nx>c.x?1:-1;c.nx=nx;c.st=1.35-.75*h}}
       else if(h>.3&&!near&&eta>2.4&&R()<.10*h)c.brk=rr(.7,1.3)}
     const w=V.w+c.t.w-.13;
-    if(S.safe<=0&&!S.over&&Math.abs(c.x-S.x)<w&&Math.abs(c.z)<V.l+c.t.l-.2&&!(c.ov&&c.z>0))wreck(c);
+    contact(c,w,V);
     // passing close by without touching earns points and refills the tank
-    if(c.pz<0&&c.z>=0&&!c.ov){const side=Math.abs(c.x-S.x)-V.w-c.t.w;if(side<3)SND.whoosh((c.x-S.x)/4,close,c.t.l>3);if(!S.hit&&S.idle<=6&&S.camp<CAMP&&side>-.13&&side<1&&close>7){const p=50*mult();S.score+=p;S.passes++;pop(`Close pass +${p}`);earn(.20);SND.near(mult());if(R()<.45)SND.horn((c.x-S.x)/3,c.t.l>3)}}c.pz=c.z}
+    if(c.pz<0&&c.z>=0&&!c.ov){const side=Math.abs(c.x-S.x)-V.w-c.t.w;if(side<3)SND.whoosh((c.x-S.x)/4,close,c.t.l>3);if(!S.hit&&S.idle<=6&&S.camp<CAMP&&!c.touch&&side>-.13&&side<1&&close>7){const p=50*mult();S.score+=p;S.passes++;pop(`Close pass +${p}`);earn(.20);SND.near(mult());if(R()<.45)SND.horn((c.x-S.x)/3,c.t.l>3)}}c.pz=c.z}
   for(const c of tr)if(!c.down)solid(c);
 }
+/* What a touch means. Overlap is how deep the two shapes meet sideways: a brushed mirror or a rubbed door is a scrape,
+   nudging a bumper at nearly the same speed is a bump, and only a solid hit throws you off.
+   Every scrape costs some balance, which comes back by itself, so grinding along a car still ends badly. */
+function contact(c,w,V){
+  if(S.safe>0||S.over||S.fall||c.down)return;const dx=S.x-c.x,ox=w-Math.abs(dx),oz=V.l+c.t.l-.2-Math.abs(c.z);if(ox<=0||oz<=0)return;
+  const e=Math.sign(dx)||1,into=-e*(S.vx-BND.push-c.vx),behind=c.z>0,close=behind?0:S.v-c.v,light=Math.min(.40,w*.45);
+  if(ox<light&&into<6){
+    // slide apart: you move, unless the kerb is in the way, then they do
+    const x=clamp(S.x+e*(ox+.02),-6.6,6.6),left=ox+.02-Math.abs(x-S.x);S.x=x;if(left>0)c.x-=e*left;S.tx=S.x+e*.25;S.vx=BND.push+e*Math.max(.9,into*.35);c.vx-=e*.5;c.touch=1;
+    if(S.t-S.grz>.4){S.grz=S.t;S.bal-=.18+into*.03;S.v*=.95;S.run=Math.max(0,S.run-120);S.shake=calm?0:Math.max(S.shake,.22);sparks(12,S.x-e*(V.w+.05),.55,clamp(c.z,-V.l,V.l)*.5,S.v*.8,.22);SND.graze();if(S.bal>0)pop(S.bal<.4?'Losing balance!':'Scrape','bad')}
+    if(S.bal<=0)wreck(c);return}
+  if(behind){c.z=V.l+c.t.l;c.v=Math.min(c.v,S.v);return}
+  if(close<5){c.z=-(V.l+c.t.l-.18);c.v=Math.max(c.v,S.v);S.v=Math.min(S.v,c.v)*.96;c.touch=1;if(S.t-S.grz>.4){S.grz=S.t;S.bal-=.15;S.shake=calm?0:Math.max(S.shake,.2);SND.graze();pop('Bump','bad')}if(S.bal<=0)wreck(c);return}
+  wreck(c)}
 /* The crash: you go down, whoever you hit goes down if they are on a bike, and so do riders near you doing your speed. */
 function wreck(c){const V=VEH[S.id],v0=S.v,e=S.x<c.x?-1:1;S.hit=1;S.shake=calm?0:1;S.glt=.6;S.heat=Math.max(0,S.heat-.2);S.nosOn=false;S.safe=99;S.run=0;
   for(const o of tr){if(o.t.w>=.5||o.down)continue;if(o==c)knock(o,-e,-e);else if(Math.abs(o.z)<26&&Math.abs(o.v-v0)<14)o.trip=.12+Math.abs(o.z)*.022}
   if(!c.down){c.v=v0*.75+8;c.sig=c.go=0}S.v=v0*.74;S.vx=e*(Math.abs(c.x-S.x)>.5?4:1.5);sparks(26,(S.x+c.x)/2,.7,-V.l*.7,v0*.7,.25);fallOff(e);if(!S.fall){S.safe=2.6;S.hit=1.4}crash(mult())}
 // back on the bike in the clearest lane nearby
 function remount(){for(const c of[...tr])if(c.down&&Math.abs(c.z)<60)drop(c);const V=VEH[S.id],bad=x=>tr.reduce((n,c)=>n+(over(c,x,V.w+c.t.w+.3)&&c.z>-34&&c.z<16?1:0),0);S.x=LANES.reduce((a,b)=>bad(b)*20+Math.abs(b-S.x)<bad(a)*20+Math.abs(a-S.x)?b:a);
-  getUp();S.tx=S.cx=S.x;S.camp=0;S.vx=S.pit=S.yaw=S.bk=S.th=0;S.hit=0;S.v=13;S.safe=2.7;S.glt=1}
+  getUp();S.bal=1;S.tx=S.cx=S.x;S.camp=0;S.vx=S.pit=S.yaw=S.bk=S.th=0;S.hit=0;S.v=13;S.safe=2.7;S.glt=1}
 /* Points: a metre is worth 1, then 2 after 400 m without a crash, and so on up to 10. */
 const mult=()=>Math.min(10,1+(S.run/400|0)),num=n=>Math.floor(n).toLocaleString('en-US');
 function pop(t,c=''){const d=document.createElement('div');d.textContent=t;d.className=c;const p=$('pop');while(p.children.length>2)p.firstChild.remove();[...p.children].forEach((e,i,a)=>e.style.top=-(a.length-i)*30+'px');p.append(d);setTimeout(()=>d.remove(),1200)}
@@ -1376,7 +1390,7 @@ function step(dt){
     const here=room(S.tx);if(here<look){const o=LANES.filter(x=>Math.abs(x-S.x)<7.6&&room(x)>0&&side(x)).sort((a,b)=>room(b)-Math.abs(b-S.x)*3-room(a)+Math.abs(a-S.x)*3);if(o.length&&room(o[0])>here+10&&Math.abs(S.tx-S.x)<1.2)S.tx=o[0]}
     let f=null;for(const c of tr)if((over(c,S.x,V.w+c.t.w+.2)||over(c,S.tx,V.w+c.t.w+.2))&&c.z<-V.l&&(!f||c.z>f.z))f=c;const d=f?-f.z-V.l-f.t.l:200;cap=Math.min(V.top*.84,f?f.v+Math.max(-4,d-7)*.75:99);S.ab=cap<S.v-3?1:0}
   else S.ab=0;if(!auto&&S.key)S.tx=clamp(S.x+S.key*3.2,-6.6,6.6);
-  bends(dt);if(!auto&&!S.key)S.tx-=BND.push*dt;
+  S.bal=Math.min(1,S.bal+dt*.12);bends(dt);if(!auto&&!S.key)S.tx-=BND.push*dt;
   // tilt sets how fast you move sideways; a level phone goes straight
   const tl=TILT.on&&TILT.seen&&!auto&&!S.key;if(tl)S.tx=S.x;
   const want=tl?Math.sign(TILT.v)*Math.abs(TILT.v)**1.35*(3.6+1.45*grip)*clamp(S.v/14,.15,1):clamp((S.tx-S.x)*grip*clamp(S.v/14,.15,1),-9.5,9.5)+(auto?BND.push:0);S.vx+=(want-S.vx)*Math.min(1,dt*(V.hov||!S.id?4.5:8));S.x=clamp(S.x+(S.vx-BND.push)*dt,-6.6,6.6);
@@ -1394,7 +1408,7 @@ const EU=new T.Euler,VS3=new T.Vector3,ease=x=>x*x*(3-2*x),mixv=(a,b,t)=>a.map((
 function place(){
   const V=VEH[S.id],off=S.s,g=ease(S.g);U.uT.value=S.t%600;U.uS.value=off;U.uVel.value=S.pause?0:S.v;U.uGar.value=g;
   bendU();const zmax=S.g>0?260:24;for(const o of city){let z=o.c+off;while(z-18>zmax)z-=P;o.position.z=z-o.c;o.z=z;o.visible=z+CH+40>-540&&z-18<=zmax}
-  const hov=V.hov||!S.id,bob=hov?Math.sin(S.t*2.3)*.022+.02:0,sh=S.shake+(calm?0:S.boost*.14),rz=V.b?-S.vx*.072:hov?-S.vx*.018:S.vx*.006;
+  const hov=V.hov||!S.id,bob=hov?Math.sin(S.t*2.3)*.022+.02:0,sh=S.shake+(calm?0:S.boost*.14),rz=V.b?-S.vx*.072+Math.sin(S.t*34)*.13*Math.exp(-Math.max(0,S.t-S.grz)*4.5):hov?-S.vx*.018:S.vx*.006;
   car.position.set(S.x,bob+Math.abs(Math.sin(S.pit*(1-g)))*(V.b?.80:0),0);car.rotation.set(Math.sin(S.t*1.7)*(hov?.006:.0015)+S.pit*(1-g),-S.vx*(V.b?.030:.018)+S.yaw*(1-g),rz+(V.b&&S.g>.5?0:0));U.uCar.value.set(S.x,0,0);
   if(S.fall){const f=S.fall;car.position.set(S.x,f.y+Math.abs(Math.sin(f.pit))*.75,0);car.rotation.set(f.pit,f.yaw,f.roll);const q=f.P.root;q.parent=rags;q.position.set(S.x+f.p.x,f.p.y,f.p.z);q.visible=!!on[0]}
   for(const c of tr)if(c.down&&c.wr){const f=c.down,w=c.wr,q=w.pup.root;w.g.position.set(c.x,f.y+Math.abs(Math.sin(f.pit))*.7,c.z);w.g.rotation.set(f.pit,f.yaw,f.roll);q.parent=rags;q.position.set(c.x+f.p.x,f.p.y,c.z+f.p.z)}
@@ -1437,13 +1451,13 @@ $('paint').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pt=+b.d
 const go=d=>{SND.tick();setVeh(RIDES[(RIDES.indexOf(S.id)+d+RIDES.length)%RIDES.length]);card()};$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);
 
 /* Phones keep old copies of pages. Ask the site which version is newest and move to it, but never during a ride. */
-const BUILD=9;let newest=BUILD;
+const BUILD=10;let newest=BUILD;
 async function fresh(){if(TEST)return;try{const n=+(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text());if(n>0)newest=n}catch{}renew()}
 function renew(){if(newest>BUILD&&S.gar&&+new URLSearchParams(location.search).get('v')!=newest)location.replace(location.pathname+'?v='+newest)}
 addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});setTimeout(fresh,50);
 function garage(o){getUp();for(const c of[...tr])if(c.down)drop(c);SPK.a.length=0;SPK.i=0;S.over=false;S.safe=0;S.hit=0;S.shake=0;$('end').hidden=true;S.gar=o;S.pause=false;S.drag=null;$('gar').hidden=!o;$('hud').hidden=$('pts').hidden=o;$('snd2').hidden=!o;TILT.label();if(!o)TILT.begin();document.body.classList.toggle('ride',!o);allOff();document.body.classList.remove('bare');$('hide').textContent='Hide';$('hide').setAttribute('aria-pressed',false);tour=-1;
   if(o){renew();S.ga=.7;saveTop();S.run=0;setL([1,1,1,1,1,1]);show('Version '+BUILD,'Garage',S.top?`Best score ${num(S.top)}`+(S.score>1?`. Last ride ${num(S.score)}.`:'.'):'Pick a ride. Drag to look around it.');card()}
-  else{[...tr].forEach(drop);S.heat=0;S.score=0;S.lives=3;S.nos=S.th=S.bk=S.bh=S.gas=S.brake=0;S.dist=S.passes=S.run=0;S.lvl=1;S.mx=1;S.prev=S.top;S.auto=false;lives();talkT=2.5;S.ovt=9;for(let i=0;i<7;i++)spawn(-75-i*42);BND.list=[];BND.push=0;S.od=0;S.tx=S.x=S.cx=1.75;S.camp=S.blk=0;S.vx=0;S.idle=0;S.v=Math.max(S.v,14);show('',VEH[S.id].n,(PHONE?'Lean to steer':'Arrow keys to steer')+', hold Gas to go. Keep switching lines: staying on one earns nothing.');setTimeout(()=>{if(!S.gar&&tour<0&&$('ct').textContent==VEH[S.id].n)show('','','')},6000)}}
+  else{[...tr].forEach(drop);S.heat=0;S.score=0;S.lives=3;S.nos=S.th=S.bk=S.bh=S.gas=S.brake=0;S.dist=S.passes=S.run=0;S.lvl=1;S.mx=1;S.prev=S.top;S.auto=false;lives();talkT=2.5;S.ovt=9;for(let i=0;i<7;i++)spawn(-75-i*42);BND.list=[];BND.push=0;S.od=0;S.bal=1;S.grz=-9;S.tx=S.x=S.cx=1.75;S.camp=S.blk=0;S.vx=0;S.idle=0;S.v=Math.max(S.v,14);show('',VEH[S.id].n,(PHONE?'Lean to steer':'Arrow keys to steer')+', hold Gas to go. Keep switching lines: staying on one earns nothing.');setTimeout(()=>{if(!S.gar&&tour<0&&$('ct').textContent==VEH[S.id].n)show('','','')},6000)}}
 // a phone steers by tilt and nothing else, so a ride only starts once the sensor is really answering
 async function ride(){if(ride.busy)return;ride.busy=1;SND.up(3);const B=$(S.over?'again':'ride'),was=B.textContent,w=setTimeout(()=>B.textContent='Checking tilt…',350),e=PHONE?await TILT.ready():'';clearTimeout(w);B.textContent=was;ride.busy=0;if(e){if(!S.gar)garage(true);show('','Tilt is needed',e)}else garage(false)}
 $('ride').onclick=ride;$('bg').onclick=$('home').onclick=()=>garage(true);$('again').onclick=ride;
@@ -1573,6 +1587,7 @@ function makeSound(ac){
    brake(o,id,v){if(o||v<8)return;const D=VEH[id].drv;if(D.fade){const t=now(),g=G(0,fx);env(g,t,.008,.30,.32);shot(WHT,F('highpass',2600,.7,g),t,.45)}},
    thunder(d){const t=now()+d,g=G(0,fx),f=F('lowpass',190,.4,g);g.gain.setValueAtTime(.0001,t);let u=t;for(let i=0;i<9;i++){g.gain.linearRampToValueAtTime((i?.5:1.5)*Math.random()*(1-i/9)+.12,u+=.05+Math.random()*(i?.45:.05))}g.gain.exponentialRampToValueAtTime(.0001,u+1.6);shot(BRN,f,t,u-t+1.8,.9);const c=G(0,fx);env(c,t,.004,.3,.25);shot(WHT,F('lowpass',1400,.5,c),t,.35)},
    // metal on wet tarmac, with a few knocks as the bike turns over
+   graze(){const t=now(),g=G(0,fx);env(g,t,.008,.34,.22);shot(WHT,F('bandpass',2700,1.6,g),t,.3);tone(410,t,.09,.10,'triangle',fx);tone(1370,t+.02,.07,.05,'triangle',fx)},
    scrape(d){const t=now(),g=G(0,fx);env(g,t,.03,.50,d);shot(WHT,F('bandpass',2100,1.4,g),t,d+.1);const b=G(0,fx);env(b,t,.03,.75,d*.8);shot(BRN,F('lowpass',700,.6,b),t,d+.1);for(let i=0;i<5;i++){const u=t+.12+i*.16+Math.random()*.1,k=1-i*.15;for(const f of[310,742,1290])tone(f*(.9+Math.random()*.25),u,.13,.09*k,'triangle',fx)}}}
 }
 // Browsers only allow sound after a touch or key press, so the first one switches it on.
