@@ -51,7 +51,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #tg2{position:fixed;right:14px;top:122px;width:104px;height:12px;z-index:1}
 #st2{position:fixed;right:14px;top:68px;z-index:1;min-width:104px}#st2.on,#st3.on{color:var(--key)}
 #tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tl button{padding:0 4px;font-size:15px}
-#tg{position:relative;width:128px;height:12px}#tg,#tg2{border-radius:6px;background:rgba(10,12,18,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#tgb{justify-self:start;align-self:flex-start;min-height:44px;padding:8px 10px;font-size:14px;display:grid;gap:7px;justify-items:center}#tgb[hidden]{display:none}#tg{display:block;position:relative;width:108px;height:12px}#tg,#tg2{border-radius:6px;background:rgba(10,12,18,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 #tg::before,#tg2::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff}
 #tg i,#tg2 i{position:absolute;left:50%;top:0;width:20px;height:12px;margin-left:-10px;border-radius:6px;background:var(--key)}
 #act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -93,9 +93,9 @@ body.bare #tray,body.bare #cap,body.bare #row,body.bare #pts,body.bare #pop{disp
 <div id="pts" hidden><b id="sc">0</b><span><em id="mu">×1</em><span id="km"></span></span><div id="lv" role="img"></div></div>
 <div id="pop" aria-hidden="true"></div><div id="say" aria-hidden="true"></div>
 <div id="hud" hidden>
-  <div id="nr"><div id="row"><div id="tg" hidden aria-hidden="true"><i></i></div><div id="run"></div><div><span id="kmh">0</span> km/h</div></div>
+  <div id="nr"><div id="row"><button id="tgb" hidden><span id="tg" aria-hidden="true"><i></i></span>Set straight</button><div id="run"></div><div><span id="kmh">0</span> km/h</div></div>
   <div id="pads"><button id="nos" aria-label="Hold for nitrous boost">NOS</button><button id="brk">Brake</button><button id="gas">Gas</button></div></div>
-  <div id="tray" hidden><div id="sw" role="group" aria-label="Graphics layers"></div><div id="tl"><button id="st3">Steer: touch</button><button id="sens">Tilt: medium</button><button id="ctr">Centre tilt</button></div><button id="tour">Replay the build-up</button></div>
+  <div id="tray" hidden><div id="sw" role="group" aria-label="Graphics layers"></div><div id="tl"><button id="st3">Steer: touch</button><button id="sens">Tilt: medium</button><button id="ctr">Set straight</button></div><button id="tour">Replay the build-up</button></div>
   <div id="act"><button id="bg">Garage</button><button id="bl" aria-expanded="false" aria-controls="tray">Layers</button><button id="snd">Sound on</button><button id="hide" aria-pressed="false">Hide</button></div>
 </div>
 <style>
@@ -1304,9 +1304,9 @@ $('paint').innerHTML=PAINT.map((q,i)=>`<button id="p${i}" data-i="${i}" style="-
 $('paint').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pt=+b.dataset.i;setVeh(S.id);S.glt=.35;card()};
 const go=d=>{SND.tick();setVeh((S.id+d+VEH.length)%VEH.length);card()};$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);
 $('tc').onclick=()=>{if(VEH[S.id].b){setVeh(0);card()}};$('tb').onclick=()=>{if(!VEH[S.id].b){setVeh(3);card()}};
-function garage(o){S.over=false;S.safe=0;S.hit=0;S.shake=0;$('end').hidden=true;S.gar=o;S.pause=false;S.drag=null;$('gar').hidden=!o;$('hud').hidden=$('pts').hidden=o;$('snd2').hidden=$('st2').hidden=!o;TILT.label();if(!o)TILT.centre();document.body.classList.toggle('ride',!o);allOff();document.body.classList.remove('bare');$('hide').textContent='Hide';$('hide').setAttribute('aria-pressed',false);tour=-1;
+function garage(o){S.over=false;S.safe=0;S.hit=0;S.shake=0;$('end').hidden=true;S.gar=o;S.pause=false;S.drag=null;$('gar').hidden=!o;$('hud').hidden=$('pts').hidden=o;$('snd2').hidden=$('st2').hidden=!o;TILT.label();if(!o)TILT.begin();document.body.classList.toggle('ride',!o);allOff();document.body.classList.remove('bare');$('hide').textContent='Hide';$('hide').setAttribute('aria-pressed',false);tour=-1;
   if(o){S.ga=.7;saveTop();S.run=0;setL([1,1,1,1,1,1]);show('','Garage',S.top?`Best score ${num(S.top)}`+(S.score>1?`. Last ride ${num(S.score)}.`:'.'):'Pick a ride. Drag to look around it.');card()}
-  else{[...tr].forEach(drop);S.heat=0;S.score=0;S.lives=3;S.nos=S.th=S.bk=S.bh=S.gas=S.brake=0;S.dist=S.passes=S.run=0;S.mx=1;S.prev=S.top;S.auto=false;lives();talkT=2.5;S.ovt=9;for(let i=0;i<7;i++)spawn(-75-i*42);S.tx=S.x=1.75;S.vx=0;S.idle=0;S.v=Math.max(S.v,14);show('',VEH[S.id].n,(TILT.on?'Tilt to steer':'Drag to steer')+', hold Gas to go. Earn NOS with close passes, slipstreams and clean driving.');setTimeout(()=>{if(!S.gar&&tour<0&&$('ct').textContent==VEH[S.id].n)show('','','')},6000)}}
+  else{[...tr].forEach(drop);S.heat=0;S.score=0;S.lives=3;S.nos=S.th=S.bk=S.bh=S.gas=S.brake=0;S.dist=S.passes=S.run=0;S.mx=1;S.prev=S.top;S.auto=false;lives();talkT=2.5;S.ovt=9;for(let i=0;i<7;i++)spawn(-75-i*42);S.tx=S.x=1.75;S.vx=0;S.idle=0;S.v=Math.max(S.v,14);show('',VEH[S.id].n,(TILT.on?'Hold the phone level to go straight, lean it to steer':'Drag to steer')+', hold Gas to go. Earn NOS with close passes, slipstreams and clean driving.');setTimeout(()=>{if(!S.gar&&tour<0&&$('ct').textContent==VEH[S.id].n)show('','','')},6000)}}
 $('ride').onclick=()=>{SND.up(3);garage(false)};$('bg').onclick=$('home').onclick=()=>garage(true);$('again').onclick=()=>{SND.up(3);garage(false)};
 $('bl').onclick=()=>{const t=$('tray');t.hidden=!t.hidden;$('bl').setAttribute('aria-expanded',!t.hidden)};
 $('hide').onclick=()=>{const b=document.body.classList.toggle('bare');$('hide').textContent=b?'Show':'Hide';$('hide').setAttribute('aria-pressed',b)};
@@ -1330,18 +1330,28 @@ addEventListener('blur',()=>{for(const k in held)delete held[k];S.key=0;S.drag=n
    The reading is how far the screen's right edge hangs below its left edge. It is the same whether the phone
    is held upright like a wheel or flat like a tray, and in portrait or landscape. */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,INAPP=/FBAN|FBAV|Instagram|Messenger|Line\/|WhatsApp|; wv\)/.test(navigator.userAgent);
-const TILT={tO:-9999,on:false,v:0,raw:0,c:0,seen:0,need:0,sens:1,ok:null,
+/* Straight ahead is simply a level phone, not whatever angle it had when a button was tapped.
+   Only two things move it: "Set straight", or starting a ride lying down (leaning over 25 degrees). */
+const TILT={tO:-9999,on:false,v:0,q:0,p:1,sq:0,sp:1,ref:[0,1,0],own:false,age:9,seen:0,sens:1,ok:null,
   deg:[34,24,16],names:['low','medium','high'],
   // Two sensors: orientation is smoother but needs a gyroscope; plain gravity from the accelerometer is on every phone.
   // Both are turned into the same thing, the "up" direction in the phone's own axes.
   read(e){if(e.beta==null||e.gamma==null)return;const D=Math.PI/180,b=e.beta*D,g=e.gamma*D;TILT.tO=performance.now();TILT.feed(-Math.cos(b)*Math.sin(g),Math.sin(b),.45)},
-  move(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null||performance.now()-TILT.tO<500)return;const m=Math.hypot(a.x,a.y,a.z);if(m<2)return;const k=IOS?-1/m:1/m;TILT.feed(a.x*k,a.y*k,.16)},
-  feed(ux,uy,k){const a=((screen.orientation?.angle??self.orientation??0)+360)%360,q=a==90?uy:a==270?-uy:a==180?ux:-ux,w=Math.asin(clamp(q,-1,1))*180/Math.PI;
-    if(!TILT.seen){TILT.need=1;TILT.raw=w}TILT.seen=performance.now();TILT.raw=k<.3?TILT.raw+(w-TILT.raw)*.35:w;if(TILT.need){TILT.c=clamp(TILT.raw,-40,40);TILT.need=0}
-    let t=TILT.raw-TILT.c;t=Math.sign(t)*Math.max(0,Math.abs(t)-1.6)/TILT.deg[TILT.sens];TILT.v+=(clamp(t,-1,1)-TILT.v)*.45},
+  move(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null||performance.now()-TILT.tO<2000)return;const m=Math.hypot(a.x,a.y,a.z);if(m<2)return;const k=IOS?-1/m:1/m;TILT.feed(a.x*k,a.y*k,.16)},
+  feed(ux,uy,k){const a=((screen.orientation?.angle??self.orientation??0)+360)%360,[q,p]=a==90?[uy,ux]:a==270?[-uy,-ux]:a==180?[ux,-uy]:[-ux,uy];
+    if(!TILT.seen){TILT.q=TILT.sq=q;TILT.p=TILT.sp=p}TILT.seen=performance.now();const m=k<.3?.35:1;TILT.q+=(q-TILT.q)*m;TILT.p+=(p-TILT.p)*m},
+  lean(q=TILT.q,p=TILT.p){const[a,b,o]=TILT.ref;return Math.asin(clamp(q*b-p*a-o,-1,1))*180/Math.PI},
+  // every frame, so the steering settles even when a still phone stops sending readings
+  tick(dt){if(!TILT.on||!TILT.seen)return;const e=Math.min(1,dt*4),o=TILT.age;TILT.sq+=(TILT.q-TILT.sq)*e;TILT.sp+=(TILT.p-TILT.sp)*e;TILT.age+=dt;
+    if(o<.7&&TILT.age>=.7&&!TILT.own&&!S.gar&&Math.abs(TILT.lean(TILT.sq,TILT.sp))>25){TILT.mark();pop('Straight set to how you hold it','cy')}
+    let t=TILT.lean();t=Math.sign(t)*Math.max(0,Math.abs(t)-2.5)/TILT.deg[TILT.sens];const go=S.gar?1:clamp((TILT.age-.7)/.5,0,1);TILT.v+=(clamp(t,-1,1)*go-TILT.v)*Math.min(1,dt*22);if(Math.abs(TILT.v)<.004)TILT.v=0},
+  // steady average of the last quarter second, so the tap itself does not count
+  mark(){const m=Math.hypot(TILT.sq,TILT.sp);TILT.ref=m>.2?[TILT.sq/m,TILT.sp/m,0]:[0,1,TILT.sq]},
+  level(){TILT.ref=[0,1,0];TILT.own=false},
   hear(o){const f=o?addEventListener:removeEventListener;f('deviceorientation',TILT.read);f('devicemotion',TILT.move)},
-  centre(){TILT.need=1},
-  label(){for(const i of['st2','st3']){$(i).textContent=TILT.on?'Steer: tilt':'Steer: touch';$(i).classList.toggle('on',TILT.on)}$('sens').textContent='Tilt: '+TILT.names[TILT.sens];$('sens').disabled=$('ctr').disabled=!TILT.on;$('sens').style.opacity=$('ctr').style.opacity=TILT.on?1:.45;$('tg').hidden=!TILT.on;$('tg2').hidden=!TILT.on||$('st2').hidden},
+  centre(){TILT.mark();TILT.own=Math.abs(Math.asin(clamp(TILT.sq,-1,1)))>.05;if(!TILT.own)TILT.level();TILT.v=0},
+  begin(){if(!TILT.own)TILT.level();TILT.age=0;TILT.v=0},
+  label(){for(const i of['st2','st3']){$(i).textContent=TILT.on?'Steer: tilt':'Steer: touch';$(i).classList.toggle('on',TILT.on)}$('sens').textContent='Tilt: '+TILT.names[TILT.sens];$('sens').disabled=$('ctr').disabled=!TILT.on;$('sens').style.opacity=$('ctr').style.opacity=TILT.on?1:.45;$('tgb').hidden=!TILT.on;$('tg2').hidden=!TILT.on||$('st2').hidden},
   save(){try{localStorage.setItem('nrd-tilt',JSON.stringify([TILT.on?1:0,TILT.sens]))}catch{}},
   no(t){TILT.on=false;TILT.v=0;TILT.hear(0);TILT.label();TILT.save();show('','No tilt signal',t)},
   off(){TILT.on=false;TILT.v=0;S.tx=S.x;TILT.hear(0);TILT.label();TILT.save()},
@@ -1354,13 +1364,13 @@ const TILT={tO:-9999,on:false,v:0,raw:0,c:0,seen:0,need:0,sens:1,ok:null,
       const K=self.DeviceOrientationEvent,M=self.DeviceMotionEvent;if(!K&&!M)return TILT.no(app);
       const ask=[K,M].filter(x=>x?.requestPermission).map(x=>x.requestPermission().catch(()=>'denied'));if(ask.length&&!(await Promise.all(ask)).includes('granted'))return TILT.no(den);
     }catch(e){return TILT.no(app)}
-    TILT.on=true;TILT.seen=0;TILT.tO=-9999;TILT.v=0;TILT.need=1;TILT.hear(1);TILT.label();if(S.gar)show('','Checking tilt…','Looking for your phone’s motion sensor.');
-    setTimeout(()=>{if(TILT.on&&!TILT.seen)TILT.no(app);else if(TILT.on){TILT.save();if(S.gar)show('','Tilt is on','Lean the phone: the yellow marker should follow. Straight ahead is set when you tap '+$('ride').textContent+'.')}},2500)},
+    TILT.on=true;TILT.seen=0;TILT.tO=-9999;TILT.level();TILT.begin();TILT.hear(1);TILT.label();if(S.gar)show('','Checking tilt…','Looking for your phone’s motion sensor.');
+    setTimeout(()=>{if(TILT.on&&!TILT.seen)TILT.no(app);else if(TILT.on){TILT.save();if(S.gar)show('','Tilt is on','Lean the phone and the yellow marker follows. Hold it level to go straight.')}},2500)},
   toggle(){TILT.on?TILT.off():TILT.start()}};
 TILT.perm=self.claude?.use?Promise.resolve(self.claude.use('permissions')).catch(()=>null):null;TILT.perm?.then(async p=>{try{TILT.ok=await p?.state?.('motion')}catch{}});
-$('st2').onclick=$('st3').onclick=()=>TILT.toggle();$('ctr').onclick=()=>{TILT.centre();pop('Centred','cy')};$('sens').onclick=()=>{TILT.sens=(TILT.sens+1)%3;TILT.label();TILT.save()};
+$('st2').onclick=$('st3').onclick=()=>TILT.toggle();$('ctr').onclick=$('tgb').onclick=()=>{TILT.centre();pop('Straight set','cy')};$('sens').onclick=()=>{TILT.sens=(TILT.sens+1)%3;TILT.label();TILT.save()};
 try{const q=JSON.parse(localStorage.getItem('nrd-tilt')||'[0,1]');TILT.sens=clamp(q[1]|0,0,2);if(q[0])addEventListener('click',function f(e){if(e.target.closest?.('#st2,#st3')){removeEventListener('click',f,true);return}removeEventListener('click',f,true);TILT.start()},true)}catch{}
-for(const n of['orientationchange'])addEventListener(n,()=>TILT.centre());TILT.label();
+for(const n of['orientationchange'])addEventListener(n,()=>{TILT.level();TILT.begin()});TILT.label();
 
 /* ---------- Sound. Everything is synthesised live: no recordings. ---------- */
 function makeSound(ac){
@@ -1436,9 +1446,9 @@ function hear(){if(!au||au.ac.state!='running')return;let n=null;if(!S.gar)for(c
 let last=0,acc=0,cnt=0,hudT=0;
 function frame(now){
   requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(document.hidden||raw>.5)return;const dt=Math.min(raw,.05);
-  if(!S.pause)step(dt);if(wipe<1)wipe=Math.min(1,wipe+dt/.95);
+  TILT.tick(dt);if(!S.pause)step(dt);if(wipe<1)wipe=Math.min(1,wipe+dt/.95);
   if(tour>=0){tt+=dt;if(tt>(tour?3.4:2.4)){if(tour<6)goTour(tour+1);else if(tt>5){tour=-1;show('','Your turn','Drag to steer. Open Layers to switch any of these off.')}}}
-  if(TILT.on){$('tg').firstChild.style.transform=`translateX(${TILT.v*54}px)`;$('tg2').firstChild.style.transform=`translateX(${TILT.v*42}px)`}
+  if(TILT.on){$('tg').firstChild.style.transform=`translateX(${TILT.v*44}px)`;$('tg2').firstChild.style.transform=`translateX(${TILT.v*42}px)`}
   place();bubbles();render();
   if(wipe>=1){acc+=raw;if(++cnt>=45){const a=acc/cnt;if(a>.024&&scale>.5){scale=Math.max(.5,scale*.84);resize();render()}else if(a<.0125&&scale<1){scale=Math.min(1,scale*1.08);resize();render()}acc=cnt=0}}
   if((hudT+=dt)>.12){hudT=0;hud()}
