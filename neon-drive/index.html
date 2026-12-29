@@ -1318,8 +1318,13 @@ $('paint').innerHTML=PAINT.map((q,i)=>`<button id="p${i}" data-i="${i}" style="-
 $('paint').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pt=+b.dataset.i;setVeh(S.id);S.glt=.35;card()};
 const go=d=>{SND.tick();setVeh((S.id+d+VEH.length)%VEH.length);card()};$('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);
 $('tc').onclick=()=>{if(VEH[S.id].b){setVeh(0);card()}};$('tb').onclick=()=>{if(!VEH[S.id].b){setVeh(3);card()}};
+/* Phones keep old copies of pages. Ask the site which version is newest and move to it, but never during a ride. */
+const BUILD=6;let newest=BUILD;
+async function fresh(){if(TEST)return;try{const n=+(await(await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text());if(n>0)newest=n}catch{}renew()}
+function renew(){if(newest>BUILD&&S.gar&&+new URLSearchParams(location.search).get('v')!=newest)location.replace(location.pathname+'?v='+newest)}
+addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});setTimeout(fresh,50);
 function garage(o){S.over=false;S.safe=0;S.hit=0;S.shake=0;$('end').hidden=true;S.gar=o;S.pause=false;S.drag=null;$('gar').hidden=!o;$('hud').hidden=$('pts').hidden=o;$('snd2').hidden=$('st2').hidden=!o;TILT.label();if(!o)TILT.begin();document.body.classList.toggle('ride',!o);allOff();document.body.classList.remove('bare');$('hide').textContent='Hide';$('hide').setAttribute('aria-pressed',false);tour=-1;
-  if(o){S.ga=.7;saveTop();S.run=0;setL([1,1,1,1,1,1]);show('','Garage',S.top?`Best score ${num(S.top)}`+(S.score>1?`. Last ride ${num(S.score)}.`:'.'):'Pick a ride. Drag to look around it.');card()}
+  if(o){renew();S.ga=.7;saveTop();S.run=0;setL([1,1,1,1,1,1]);show('Version '+BUILD,'Garage',S.top?`Best score ${num(S.top)}`+(S.score>1?`. Last ride ${num(S.score)}.`:'.'):'Pick a ride. Drag to look around it.');card()}
   else{[...tr].forEach(drop);S.heat=0;S.score=0;S.lives=3;S.nos=S.th=S.bk=S.bh=S.gas=S.brake=0;S.dist=S.passes=S.run=0;S.mx=1;S.prev=S.top;S.auto=false;lives();talkT=2.5;S.ovt=9;for(let i=0;i<7;i++)spawn(-75-i*42);S.tx=S.x=S.cx=1.75;S.camp=S.blk=0;S.vx=0;S.idle=0;S.v=Math.max(S.v,14);show('',VEH[S.id].n,(TILT.on?'Lean to steer':'Drag to steer')+', hold Gas to go. Keep switching lines: staying on one earns nothing.');setTimeout(()=>{if(!S.gar&&tour<0&&$('ct').textContent==VEH[S.id].n)show('','','')},6000)}}
 $('ride').onclick=()=>{SND.up(3);garage(false)};$('bg').onclick=$('home').onclick=()=>garage(true);$('again').onclick=()=>{SND.up(3);garage(false)};
 $('bl').onclick=()=>{const t=$('tray');t.hidden=!t.hidden;$('bl').setAttribute('aria-expanded',!t.hidden)};
